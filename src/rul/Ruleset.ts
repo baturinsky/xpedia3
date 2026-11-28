@@ -13,6 +13,7 @@ import {
   Entry,
   EventEntry,
   EventScript,
+  ExtendedScript,
   Facility,
   InventorySection,
   Item,
@@ -22,6 +23,7 @@ import {
   type RawEntry,
   Region,
   Research,
+  ScriptTag,
   SimpleEntry,
   SoldierBonus,
   Soldiers,
@@ -477,6 +479,17 @@ export default class Ruleset {
   events: { [key: string]: EventEntry } = {};
   eventScripts: { [key: string]: EventScript } = {};
   missionScripts: { [key: string]: MissionScript } = {};
+  /** Yankee/extended scripts (`extended.scripts`) by script name: the `new:`
+   * blocks the pack's script logic lives in. The engine runs them from hooks
+   * (`newTurnItem`, `hitUnit`, …), never from the entry they name. */
+  extendedScripts: { [key: string]: ExtendedScript } = {};
+  /** One article per script tag (`Tag.*` name), the union of the tags packs
+   * declare, write in scripts and set on items/armors. Backlinks (`items`,
+   * `armors`, `scriptsReads`, `scriptsWrites`) are filled by `crosslink`. */
+  scriptTags: { [key: string]: ScriptTag } = {};
+  /** Tag name -> ids of extended scripts that read or write it, so a tag on an
+   * item/armor page can point at the script that gives it meaning. */
+  extendedScriptsByTag: { [tag: string]: string[] } = {};
   alienMissions: { [key: string]: Entry } = {};
   /**
    * The tech level each spawn die value (`RNG::generate(0,9)`) rolls to, per
@@ -852,6 +865,114 @@ export default class Ruleset {
   }
 
   /**
+   * Builds the `extendedScripts` collection from the mods' `extended.scripts`
+   * blocks: one entry per script name (`new: YSCRIPT_…`), carrying the hooks
+   * and offsets it attaches to, the `Tag.*` names its code reads or writes,
+   * and the code itself. A name a later mod re-uses merges (hooks, offsets
+   * and tags union; a second code is kept after the first, under its hook),
+   * the way the engine appends attachments.
+   */
+  parseExtendedScripts(mods: Mod[]) {
+    type Acc = {
+      hooks: Map<string, number | undefined>;
+      reads: Set<string>;
+      writes: Set<string>;
+      codes: { hook: string; code: string }[];
+    };
+    const acc = new Map<string, Acc>();
+    const at = (name: string): Acc => {
+      let a = acc.get(name);
+      if (!a) {
+        a = { hooks: new Map(), reads: new Set(), writes: new Set(), codes: [] };
+        acc.set(name, a);
+      }
+      return a;
+    };
+    const tagIn = (text: string, into: Set<string>) => {
+      for (const m of text.matchAll(/\bTag\.([A-Za-z0-9_]+)/g)) into.add(m[1]);
+    };
+    /** Tag name -> rule kinds it is declared for */
+    const declaredTags = new Map<string, Set<string>>();
+    for (const mod of mods) {
+      for (const file of mod.rul) {
+        const extended = file?.extended as YamlObject | undefined;
+        if (extended == null || typeof extended !== "object") continue;
+        const declared = extended.tags as YamlObject | undefined;
+        if (declared != null && typeof declared === "object" && !Array.isArray(declared)) {
+          for (const ruleKind of Object.keys(declared)) {
+            const table = declared[ruleKind];
+            if (table == null || typeof table !== "object" || Array.isArray(table)) continue;
+            for (const tag of Object.keys(table)) {
+              let kinds = declaredTags.get(tag);
+              if (!kinds) {
+                kinds = new Set();
+                declaredTags.set(tag, kinds);
+              }
+              kinds.add(ruleKind);
+            }
+          }
+        }
+        const scripts = extended.scripts as YamlObject | undefined;
+        if (scripts == null || typeof scripts !== "object" || Array.isArray(scripts)) continue;
+        for (const hook of Object.keys(scripts)) {
+          const blocks = scripts[hook];
+          if (!Array.isArray(blocks)) continue;
+          for (const block of blocks) {
+            if (block == null || typeof block !== "object" || Array.isArray(block)) continue;
+            const b = block as YamlObject;
+            const name =
+              (typeof b.new === "string" && b.new) || (typeof b.name === "string" && b.name) || "";
+            if (!name) continue;
+            const a = at(name);
+            if (!a.hooks.has(hook)) a.hooks.set(hook, undefined);
+            if (b.offset != null) a.hooks.set(hook, Number(b.offset));
+            const code = typeof b.code === "string" ? b.code : "";
+            if (code && !a.codes.some((c) => c.code === code)) a.codes.push({ hook, code });
+            const named = new Set<string>();
+            for (const line of code.split("\n")) {
+              if (/\bgetTag\b/.test(line)) tagIn(line, a.reads);
+              if (/\bsetTag\b/.test(line)) tagIn(line, a.writes);
+              tagIn(line, named);
+            }
+            // A tag the script only names (a comparison, …) without a get/set
+            // still belongs to the read set; a written one does not.
+            for (const tag of named) if (!a.writes.has(tag)) a.reads.add(tag);
+          }
+        }
+      }
+    }
+    for (const [tag, kinds] of declaredTags) {
+      if (!this.scriptTags[tag]) new ScriptTag({ uid: tag, declaredAs: [...kinds].sort() });
+      else {
+        const kinds2 = new Set([...(this.scriptTags[tag].declaredAs ?? []), ...kinds]);
+        this.scriptTags[tag].declaredAs = [...kinds2].sort();
+      }
+    }
+    for (const [name, a] of acc) {
+      const hooks = [...a.hooks.keys()].sort();
+      new ExtendedScript({
+        uid: name,
+        hooks,
+        offsets: hooks.map((h) => a.hooks.get(h)),
+        readsTags: [...a.reads].sort(),
+        writesTags: [...a.writes].sort(),
+        code: a.codes
+          .map((c) => (a.codes.length > 1 ? `# ${c.hook}\n${c.code}` : c.code))
+          .join("\n\n"),
+      });
+      for (const tag of [...a.reads, ...a.writes]) {
+        let list = this.extendedScriptsByTag[tag];
+        if (!list) {
+          list = [];
+          this.extendedScriptsByTag[tag] = list;
+        }
+        if (!list.includes(name)) list.push(name);
+      }
+    }
+    for (const list of Object.values(this.extendedScriptsByTag)) list.sort();
+  }
+
+  /**
    * Builds the `musics` lookup without giving each track an article.
    *
    * A track has no stats worth a page, and 71 of them would add a section of
@@ -1191,6 +1312,8 @@ export default class Ruleset {
       this.parseType(typeName, typeConstructor);
     }
 
+    this.parseExtendedScripts(mods);
+
     // Music is a lookup table, not a set of pages: a track has no stats worth
     // its own article, and 71 of them would add a section of near-empty pages.
     // It is parsed here so `Val` can turn a bare id into a name and a path.
@@ -1284,6 +1407,24 @@ export default class Ruleset {
     );
     crosslink(this.items, "internalBattleType", "battleTypes", "items");
     crosslink(this.items, "supportedInventorySections", "inventorySections", "items");
+    // Script tags: items/armors set them, extended scripts read and write
+    // them. `crosslink` creates the tag entry for any name it meets, so a tag
+    // a script names but no item carries — or vice versa — still gets its
+    // page. The values live on the item/armor pages; the tag page lists them.
+    crosslink(
+      this.items,
+      (t) => Object.keys((t.tags as Record<string, unknown> | undefined) ?? {}),
+      "scriptTags",
+      "items",
+    );
+    crosslink(
+      this.armors,
+      (t) => Object.keys((t.tags as Record<string, unknown> | undefined) ?? {}),
+      "scriptTags",
+      "armors",
+    );
+    crosslink(this.extendedScripts, "readsTags", "scriptTags", "scriptsReads");
+    crosslink(this.extendedScripts, "writesTags", "scriptTags", "scriptsWrites");
     crosslink(this.commendations, "damageTypes", this.damageTypes, "commendations");
 
     // An enviro effect deals its conditions' damage through the weapon or ammo

@@ -380,6 +380,40 @@ export class SimpleEntry extends Entry {
   }
 }
 
+export class ExtendedScript extends Entry {
+  /** Script hooks the script attaches to (`newTurnItem`, `hitUnit`, …) */
+  hooks?: string[];
+  /** Execution offsets of those attachments, side by side with `hooks` */
+  offsets?: number[];
+  /** `Tag.*` names the script reads (`getTag`), sorted */
+  readsTags?: string[];
+  /** `Tag.*` names the script writes (`setTag`), sorted */
+  writesTags?: string[];
+  /** The script's `code:` text, verbatim, so the page shows what it does */
+  code?: string;
+  constructor(raw: RawEntry) {
+    super("extendedScripts");
+    this.from(raw);
+  }
+}
+
+export class ScriptTag extends Entry {
+  /** Rule kinds the tag is declared for (`RuleItem`, `RuleArmor`, …) */
+  declaredAs?: string[];
+  /** Extended scripts that read it (`getTag`) */
+  scriptsReads?: string[];
+  /** Extended scripts that write it (`setTag`) */
+  scriptsWrites?: string[];
+  /** Items carrying it */
+  items?: string[];
+  /** Armors carrying it */
+  armors?: string[];
+  constructor(raw: RawEntry) {
+    super("scriptTags");
+    this.from(raw);
+  }
+}
+
 export class MissionScript extends Entry {
   researchTriggers?: { [id: string]: boolean };
   researchNeeded?: string[];
@@ -612,7 +646,11 @@ export class SoldierBonus extends Entry {
 }
 
 export class DamageType extends Entry {
-  items?: string[];
+  /** Items that deal this damage (their `damageType`/`damageAlter` names it) */
+  dealingItems?: string[];
+  /** Items that grant resistance to this damage type, via the
+   *  `ITEM_RESIST_TYPE_<n>` tag script (see the item's Tags subtable) */
+  resistItems?: string[];
   commendations?: string[];
   enviroEffects?: string[];
 
@@ -1210,7 +1248,7 @@ export class Commendation extends Entry {
             if (!deed.type) {
               backLink2(
                 this,
-                rul.damageTypes[deed.element ?? ""]?.items ?? [],
+                rul.damageTypes[deed.element ?? ""]?.dealingItems ?? [],
                 rul.items,
                 "commendations",
                 "items",
@@ -1224,7 +1262,7 @@ export class Commendation extends Entry {
                 "items",
               );
             } else {
-              const items = (rul.damageTypes[deed.element ?? ""]?.items ?? []).filter(
+              const items = (rul.damageTypes[deed.element ?? ""]?.dealingItems ?? []).filter(
                 (id) => rul.items[id]?.internalBattleType === deed.type,
               );
               backLink2(this, items, rul.items, "commendations", "items");
@@ -1897,7 +1935,7 @@ export class Item extends Entry {
     if (idx == null) return;
     this.damageTypes = this.damageTypes || [];
     addIfNew(this.damageTypes, idx);
-    backLink(this.uid, [damageTypes[idx]], "damageTypes", "items");
+    backLink(this.uid, [damageTypes[idx]], "damageTypes", "dealingItems");
   }
 
   constructor(raw: RawEntry) {
@@ -1961,12 +1999,22 @@ export class Item extends Entry {
 
     if (this.damageType != null) {
       const idx = damageTypeIndex(this.damageType);
-      if (idx != null) backLink(this.uid, [damageTypes[idx]], "damageTypes", "items");
+      if (idx != null) backLink(this.uid, [damageTypes[idx]], "damageTypes", "dealingItems");
     }
 
     if (this.damageAlter?.ResistType != null) {
       const idx = damageTypeIndex(this.damageAlter.ResistType);
-      if (idx != null) backLink(this.uid, [damageTypes[idx]], "damageTypes", "items");
+      if (idx != null) backLink(this.uid, [damageTypes[idx]], "damageTypes", "dealingItems");
+    }
+
+    // Resistance gear: an item whose `ITEM_RESIST_TYPE_<n>` tag has a nonzero
+    // minimum grants resistance to that damage type through the pack's script
+    // (the same gate the Tags subtable interprets) — the damage type's page
+    // lists it there, beside the weapons that deal the damage.
+    for (let n = 0; n < damageTypes.length; n++) {
+      const min = this.tags?.[`ITEM_MINIMUM_RESIST_TYPE_${n}`];
+      if (this.tags?.[`ITEM_RESIST_TYPE_${n}`] != null && min != null && min !== 0)
+        backLink(this.uid, [damageTypes[n]], "damageTypes", "resistItems");
     }
 
     this.attacks();

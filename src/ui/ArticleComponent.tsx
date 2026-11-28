@@ -268,13 +268,30 @@ const renderers: { [collection: string]: ArticleComponentRenderer | TableConfig 
   },
   alienMissions: MissionComponent,
   missionScripts: MissionScriptComponent,
+  extendedScripts: {
+    sort: { first: ["hooks", "offsets", "readsTags", "writesTags", "code"] },
+    special: {
+      code: ({ val }) => (
+        <pre
+          style={{ whiteSpace: "pre-wrap", wordBreak: "break-word", fontSize: "0.85em", margin: 0 }}
+        >
+          {String(val ?? "")}
+        </pre>
+      ),
+    },
+  },
   units: UnitComponent,
+  scriptTags: {
+    sort: { first: ["declaredAs", "scriptsReads", "scriptsWrites", "items", "armors"] },
+  },
   armors: ArmorComponent,
   battleTypes: {},
   items: ItemComponent,
   research: ResearchComponent,
   stats: {},
-  damageTypes: {},
+  damageTypes: {
+    sort: { first: ["dealingItems", "resistItems", "commendations", "enviroEffects"] },
+  },
   countries: CountriesComponent,
   commendations: CommendationComponent,
   baseServices: BaseService,

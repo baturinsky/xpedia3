@@ -1496,6 +1496,10 @@ en-US:
     damage bonus!). Defined as a sum of polynomials of up to third degree with various
     unit stats as parameters.
   tip_damageType: damageType<br><br>What type of damage does this weapon do.
+  tip_dealingItems: dealingItems<br><br>Items that deal this damage type (named by
+    their `damageType`).
+  tip_resistItems: resistItems<br><br>Items that grant resistance to this damage type
+    through the `ITEM_RESIST_TYPE_<n>` tag script.
   tip_defaultInventorySlot: defaultInventorySlot<br><br>An inventory slot where a fixedWeapon
     should be placed when it is created.
   tip_dropoff: dropoff<br><br>The value by which the accuracy lowers for each tile after

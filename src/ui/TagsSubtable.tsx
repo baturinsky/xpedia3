@@ -31,6 +31,31 @@ const TagLabel = ({ row }: { row: TagRow }) => (
   </>
 );
 
+/** One tag row's name, verbatim, linking to the tag's own page so the
+ *  declaration, the scripts using it and the gear carrying it are one click
+ *  away. Plain text `Val` would prettify it, hence the plain anchor. */
+const TagName = ({ name }: { name: string }) => (
+  <a className="nobr" href={`##${name}`}>
+    {name}
+  </a>
+);
+/** Links to the extended scripts that read or write a tag, so the tag's meaning
+ *  (`TagsSubtable`'s interpreter knows the big mods' families, but a pack's
+ *  private flag is only explained by its script) is one click away. */
+const ScriptLinks = ({ tag }: { tag: string }) => {
+  const scripts = rul.extendedScriptsByTag?.[tag] ?? [];
+  if (!scripts.length) return null;
+  return (
+    <>
+      {scripts.map((id) => (
+        <span key={id}>
+          {" · "}
+          <Val of={id} />
+        </span>
+      ))}
+    </>
+  );
+};
 /**
  * The interpreted "Tags" subtable: known tag families in plain language,
  * followed by whatever the interpreter does not know, verbatim. Nothing when
@@ -48,17 +73,23 @@ export const TagsRows = ({ tags }: { tags?: Record<string, number | string> }) =
           <td className="row-name">
             <TagLabel row={row} />
           </td>
-          <td>{row.valueText}</td>
+          <td>
+            {row.valueText}
+            {" · "}
+            <TagName name={row.key} />
+            <ScriptLinks tag={row.key} />
+          </td>
         </tr>
       ))}
       {raw.map((tag) => (
         <tr key={tag.name}>
           <td className="row-name">
-            {/* Plain text, not `Val`: the name is not a language key, and `Val`
-                would prettify (or blank) it — the point is to show it verbatim. */}
-            <span className="nobr">{tag.name}</span>
+            <TagName name={tag.name} />
           </td>
-          <td>{String(tag.value)}</td>
+          <td>
+            {String(tag.value)}
+            <ScriptLinks tag={tag.name} />
+          </td>
         </tr>
       ))}
     </>
