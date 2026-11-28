@@ -2690,6 +2690,41 @@ en-US:
   xpediaEncounterSpawnedBy: Spawned by item
   xpediaEncounterConvertedFrom: Converted from
   xpediaEncounterZombie: Zombie
+  xpediaTagsResist: Resists
+  tip_xpediaTagsResist: The unit's resistance to this damage type is pulled toward the minimum. A lower coefficient pushes it closer to the minimum, a higher one less far, and nothing happens while the unit already resists at or above the minimum.
+  xpediaTagsResistSlot: Resistance slot
+  tip_xpediaTagsResistSlot: Only the first item in each resistance slot on a unit supplies its resistances. Extra such items in the same slot do nothing.
+  xpediaTagsEnergyShield: Energy shield
+  tip_xpediaTagsEnergyShield: An energy pool that soaks up damage before health and recharges (or decays, with a negative number) every turn. "Needs priming" means it starts empty.
+  xpediaTagsPerTurnStun: Stun per turn
+  tip_xpediaTagsPerTurnStun: Applied every turn while the item is carried.
+  xpediaTagsPerTurnMorale: Morale per turn
+  tip_xpediaTagsPerTurnMorale: Applied every turn while the item is carried.
+  xpediaTagsPerTurnEnergy: Energy per turn
+  tip_xpediaTagsPerTurnEnergy: Applied every turn while the item is carried.
+  xpediaTagsPerTurnTime: Time units per turn
+  tip_xpediaTagsPerTurnTime: Applied every turn while the item is carried.
+  xpediaTagsPerTurnHp: HP per turn
+  tip_xpediaTagsPerTurnHp: Applied every turn while the item is carried.
+  xpediaTagsPerTurnMana: Mana per turn
+  tip_xpediaTagsPerTurnMana: Applied every turn while the item is carried.
+  xpediaTagsDamageReturned: Damage returned as
+  tip_xpediaTagsDamageReturned: A share of the damage dealt comes back as this stat. "vs" names the damage type the return applies to.
+  xpediaTagsAsHp: HP
+  xpediaTagsAsEnergy: Energy
+  xpediaTagsAsTime: Time
+  xpediaTagsAsMorale: Morale
+  xpediaTagsAsStun: Stun
+  xpediaTagsVs: vs
+  xpediaTagsHandcuff: Handcuff protection
+  tip_xpediaTagsHandcuff: How hard it is to break out of this armor's handcuffs.
+  xpediaTagsFlashbang: Flashbang resistance
+  xpediaTagsStealth: Stealth chance
+  xpediaTagsAccuracyAmmo: Accuracy modifier
+  tip_xpediaTagsAccuracyAmmo: Applied to this item's accuracy.
+  xpediaTagsMechanical: Mechanical
+  tip_xpediaTagsMechanical: Counts as a mechanical unit for effects that care.
+  xpediaTagsRepairKit: Repair kit
   ufos: UFOs
   spawnedItem: Item created
   category: Category

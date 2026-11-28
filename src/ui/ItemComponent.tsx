@@ -5,6 +5,7 @@ import { state, update } from "../state";
 import { SoundRef } from "./Audio";
 import { AlterList, Img, Nobr, SecondaryTable, SpecialBonus } from "./components";
 import MainTable, { type MainTableRenderer } from "./MainTable";
+import { TagsRows } from "./TagsSubtable";
 import { Val } from "./Val";
 
 /** Battle type indices (`internalBattleTypes`): the ammo table is drawn
@@ -33,7 +34,8 @@ const Damage = ({ attack }: { attack: Attack }) =>
  *  listed them. Acquisition fields (buy cost, manufacture, event/mission/UFO/
  *  terrain/corpse/salvage backlinks and research-spawned) are not here: they
  *  are consumed by the "Procuring methods" subtable (`_procure`), which is
- *  inserted before the first remaining subtable so it is the first of them. */
+ *  inserted before the first remaining subtable so it is the first of them.
+ *  `tags` is likewise consumed by its own subtable (`_tags`), right after. */
 const firstFields = [
   "fixedWeapon",
   "builtIn",
@@ -42,12 +44,14 @@ const firstFields = [
   "monthlySalary",
   "monthlyMaintenance",
   "size",
+  "supportedInventorySections",
   "isConsumable",
   "medikitTargetSelf",
   "medikitType",
   "stimulant",
   "stunRecovery",
   "costUnprime",
+  "costThrow",
   "blastRadius",
   "requires",
   "categories",
@@ -100,6 +104,7 @@ const hiddenFields = [
   "costSnap",
   "damageBonus",
   "damageType",
+  "tags",
 ];
 
 /** Bonuses that replace the plain value rather than adding to it */
@@ -441,6 +446,8 @@ const ItemComponent = ({ entry }: { entry: Item }) => {
       </>
     );
 
+  rows._tags = () => <TagsRows tags={entry.tags} />;
+
   rows.componentOf = ({ key, val }) => (
     <SecondaryTable text={key}>
       <Val of={val} />
@@ -456,17 +463,28 @@ const ItemComponent = ({ entry }: { entry: Item }) => {
         </>
       );
 
+      
   // The "See details" button splits the fields in two, so the rows are built
   // here: the first block, the button, then the rest once it is expanded. The
   // procuring subtable is inserted before the first remaining subtable
   // (`craftWeapons`/`spawnUnit`/`componentOf`), so it is the first subtable.
   const firstPairs: [string, unknown][] = [...sorted.first];
+
+  // The Tags subtable (pack script tags like `ITEM_RESIST_TYPE_9`) follows the
+  // procuring one, so readers see what the item does before what it is used for.
+  if (entry.tags != null && Object.keys(entry.tags).length > 0) {
+    const at = firstPairs.findIndex(([k]) => k === "_procure");
+    if (at === -1) firstPairs.push(["_tags", null]);
+    else firstPairs.splice(at + 1, 0, ["_tags", null]);
+  }
+
   if (procurement.length > 0) {
     const subtableKeys = new Set(["craftWeapons", "spawnUnit", "componentOf"]);
     const at = firstPairs.findIndex(([k]) => subtableKeys.has(k));
     if (at === -1) firstPairs.push(["_procure", null]);
     else firstPairs.splice(at, 0, ["_procure", null]);
   }
+  
   const pairs: [string, unknown][] =
     hidden.length === 0
       ? firstPairs

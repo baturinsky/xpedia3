@@ -803,9 +803,13 @@ export default class Ruleset {
   }
 
   /** Sprite from one of the obs tables (BIGOBS.PCK etc). Returns the asset path,
-   * or the transparent placeholder when this ruleset has no such sprite. */
+   * or the transparent placeholder when this ruleset has no such sprite.
+   * The item fields name their table after the field itself (`floorSprite`,
+   * `handSprite`), while `obs` is keyed by the short table name, so both
+   * spellings are accepted here. */
   obsSprite(type: string, num: number) {
-    const path = (this.obs[type] || [])[num]?.path;
+    const table = type === "floorSprite" || type === "handSprite" ? type.slice(0, -6) : type;
+    const path = (this.obs[table] || [])[num]?.path;
     return path || emptyImg;
   }
 

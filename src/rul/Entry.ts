@@ -1874,6 +1874,8 @@ export class Item extends Entry {
   costPrime?: { time: number; [resource: string]: number };
   /** Alternate UFOpaedia article the game opens for this item */
   ufopediaType?: string;
+  /** Free-form pack tags (`ITEM_RESIST_TYPE_9` and the like) */
+  tags?: { [tag: string]: number | string };
 
   get sprite() {
     if (this.bigSprite) {

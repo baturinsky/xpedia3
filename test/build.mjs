@@ -25,6 +25,7 @@ const modules = [
   ["src/ui/deploymentRank.ts", "deploymentrank.mjs"],
   ["src/ui/unitEncounters.ts", "unitencounters.mjs"],
   ["src/ui/raceWeights.ts", "raceweights.mjs"],
+  ["src/rul/tagInterpretation.ts", "taginterpretation.mjs"],
 ];
 
 /**

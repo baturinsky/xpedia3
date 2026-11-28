@@ -4,6 +4,7 @@ import { damageTypes, rul, sortFirstLast } from "../rul/Ruleset";
 import { state, update } from "../state";
 import { Img, RecoveryTable, SpecialBonus, Subheader } from "./components";
 import MainTable, { type MainTableRenderer } from "./MainTable";
+import { TagsRows } from "./TagsSubtable";
 import { canComposeUnit, UnitSheetPreview } from "./UnitSprite";
 import { Val } from "./Val";
 
@@ -229,6 +230,9 @@ const ArmorComponent = ({ entry }: { entry: Entry }) => {
   // game would assemble from it. Sheets of any other kind are still a single
   // image, shown as before. Both need the whole width of the table.
   const rows: { [field: string]: MainTableRenderer } = {
+    // The pack's script tags (`ARMOR_ENERGY_SHIELD_CAPACITY` and the like),
+    // as an interpreted subtable after the normal rows, like every subtable.
+    tags: ({ val }) => <TagsRows tags={val as { [tag: string]: number | string } | undefined} />,
     // Recovery is several rows of its own, which `wide` cannot draw (its
     // content sits inside one cell, so the rows would land inside a `<td>`).
     // It draws its subheader itself, and only when it states something.
@@ -285,7 +289,7 @@ const ArmorComponent = ({ entry }: { entry: Entry }) => {
       }
       sort={{
         first: ["builtInWeapons", "size"],
-        last: ["recovery", "spriteSheet"],
+        last: ["recovery", "spriteSheet", "tags"],
         // Drawn by the preview block above, or by the recovery block below
         exclude: [
           "type",
