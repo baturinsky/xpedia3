@@ -26,6 +26,7 @@ const modules = [
   ["src/ui/unitEncounters.ts", "unitencounters.mjs"],
   ["src/ui/raceWeights.ts", "raceweights.mjs"],
   ["src/rul/tagInterpretation.ts", "taginterpretation.mjs"],
+  ["src/rul/inventoryLayout.ts", "inventorylayout.mjs"],
 ];
 
 /**
@@ -47,6 +48,8 @@ export async function build() {
         format: "esm",
         outfile: path.join(gen, outfile),
         external: ["node-unrar-js"],
+        // Matches `ACCEPT_HTML` in `vite.config.ts`
+        define: { __XPEDIA_ALLOW_HTML__: "false" },
         banner: nodeInterop,
         logLevel: "warning",
       }),

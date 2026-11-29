@@ -1425,6 +1425,27 @@ export default class Ruleset {
     );
     crosslink(this.extendedScripts, "readsTags", "scriptTags", "scriptsReads");
     crosslink(this.extendedScripts, "writesTags", "scriptTags", "scriptsWrites");
+    // Resistance gear: an item whose `ITEM_RESIST_TYPE_<n>` tag has a nonzero
+    // minimum grants resistance to that damage type through the pack's script
+    // (the same gate the Tags subtable interprets) — the damage type's page
+    // lists it there, beside the weapons that deal the damage, with the
+    // coefficient and minimum it grants. Built here, after every entry exists,
+    // because a parsed damage type entry has to survive for the map to land on.
+    for (const item of Object.values(this.items)) {
+      const tags = item.tags ?? {};
+      for (let n = 0; n < damageTypes.length; n++) {
+        const coeff = tags[`ITEM_RESIST_TYPE_${n}`];
+        const min = tags[`ITEM_MINIMUM_RESIST_TYPE_${n}`];
+        if (typeof coeff !== "number" || typeof min !== "number" || min === 0) continue;
+        const id = damageTypes[n];
+        let target = this.damageTypes[id];
+        if (!target) target = this.damageTypes[id] = new DamageType({ uid: id });
+        target.resistItems = {
+          ...(target.resistItems ?? {}),
+          [item.uid]: `${coeff}% (min ${min}%)`,
+        };
+      }
+    }
     crosslink(this.commendations, "damageTypes", this.damageTypes, "commendations");
 
     // An enviro effect deals its conditions' damage through the weapon or ammo
@@ -1983,7 +2004,15 @@ export default class Ruleset {
     for (const mod of modOrder) {
       for (const lname in mod.lng) {
         langs[lname] ||= {};
-        Object.assign(langs[lname], mod.lng[lname]);
+        // A blank (whitespace-only) string is a gap, not a label: packs blank
+        // section names in every language but one (XPiratez' `STR_BACK_PACK`
+        // is a space outside `ru.yml`), and the builtin exists to fill those
+        // gaps. Letting the blank through would erase the builtin translation
+        // and leave the pedia showing nothing.
+        for (const [key, value] of Object.entries(mod.lng[lname] ?? {})) {
+          if (typeof value === "string" && value.trim() === "") continue;
+          langs[lname][key] = value;
+        }
       }
       // The language table has been merged into `langs`, so the per-mod copy is
       // dropped to keep a large pack from holding it twice

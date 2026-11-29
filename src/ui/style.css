@@ -2420,6 +2420,48 @@ table.section-table td {
   grid-template-columns: auto auto auto auto auto auto;
 }
 
+/* The soldier's inventory: a small cropped SVG of the sections at their
+   screen positions, with the legend beside it — just the section names in
+   their colours. Blocked cells are an X on an empty background. */
+.inventory-grid {
+  margin: 0.4rem 0;
+}
+
+.inventory-grid-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+}
+
+.inventory-side {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.inventory-heading {
+  font-variant: small-caps;
+  white-space: nowrap;
+}
+
+.inventory-legend {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 0.1rem 0.8rem;
+  font-size: 0.85em;
+}
+
+.inventory-legend-item {
+  white-space: nowrap;
+}
+
+.inventory-svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
 /* A resistance bar behind a damage type title in the resists grid, one
    rem wide per 50 resistance. The bar is a vertical gradient: narrow opaque
    border-colour lines at the top and bottom, with the central 90% at 30%

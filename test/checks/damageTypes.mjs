@@ -41,8 +41,8 @@ eq(
 );
 eq(
   pack.damageTypes?.STR_DAMAGE_SMOKE?.resistItems,
-  ["STR_MASK"],
-  "the gated gear is listed under resistItems",
+  { STR_MASK: "30% (min 50%)" },
+  "the gated gear is listed under resistItems, with its coefficient and minimum",
 );
 eq(
   pack.damageTypes?.STR_DAMAGE_SMOKE?.dealingItems ?? [],
@@ -53,8 +53,8 @@ eq(
 // A pack with no resist gear has no such row content, not an error.
 const plain = await testPack({ rul: "items:\n  - type: STR_GUN\n    damageType: 4\n" });
 eq(
-  plain.damageTypes?.STR_DAMAGE_LASER_BEAM?.resistItems ?? [],
-  [],
+  plain.damageTypes?.STR_DAMAGE_LASER_BEAM?.resistItems ?? {},
+  {},
   "no resist gear, no resistItems",
 );
 

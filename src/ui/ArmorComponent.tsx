@@ -3,6 +3,7 @@ import type { BonusMap } from "../rul/Entry";
 import { damageTypes, rul, sortFirstLast } from "../rul/Ruleset";
 import { state, update } from "../state";
 import { Img, RecoveryTable, SpecialBonus, Subheader } from "./components";
+import { InventoryGrid } from "./InventoryGrid";
 import MainTable, { type MainTableRenderer } from "./MainTable";
 import { TagsRows } from "./TagsSubtable";
 import { canComposeUnit, UnitSheetPreview } from "./UnitSprite";
@@ -17,6 +18,7 @@ interface Entry {
   damageModifier?: number[];
   recovery?: { [stat: string]: { flatOne?: number; flatHundred?: number } };
   dollSprites: () => Promise<Record<string, string[]>>;
+  allowInv?: boolean;
   builtInWeapons?: string[];
   drawingRoutine?: number;
   forcedTorso?: number;
@@ -327,6 +329,20 @@ const ArmorComponent = ({ entry }: { entry: Entry }) => {
           <tr>
             <td colSpan={2}>
               <ResistGrid modifiers={entry.damageModifier} />
+            </td>
+          </tr>
+          {/* The layout is the pack's: every armor that allows an inventory
+            is drawn with the same sections at the same screen positions. An
+            armor that allows none (`allowInv: false`, the engine's default
+            being true) is the only one without it. Which cells are actually
+            available is the armor's own, via its fixed built-in items. */}
+          <tr>
+            <td colSpan={2}>
+              {entry.allowInv === false ? (
+                <Val of="xpediaInventoryNoAccess" />
+              ) : (
+                <InventoryGrid builtIn={entry.builtInWeapons} heading />
+              )}
             </td>
           </tr>
         </>

@@ -1,5 +1,6 @@
 import * as fflate from "fflate";
 import JSYaml from "js-yaml";
+import { Marked, marked } from "marked";
 import * as unrar from "node-unrar-js";
 import Ruleset, {
   ADD_MARKER,
@@ -26,7 +27,34 @@ import { base64ToArrayBuffer, gameRelativePath as utilGameRelativePath } from ".
  */
 
 const assetExts = ["rul", "nam", "png", "gif"];
-const lngExts = ["yml", "html", "txt"];
+const lngExts = ["yml", "html", "txt", "md"];
+
+/**
+ * Article bodies may carry raw HTML, which the page renders through
+ * `dangerouslySetInnerHTML`. That renders any markup a pack supplies, so it is
+ * off in the official build (`vite.config.ts`: `ACCEPT_HTML`): an `.html`
+ * body is shown as escaped text instead of markup, and raw HTML embedded in a
+ * markdown body is escaped too. A markdown body is parsed either way — only
+ * the literal markup inside it is affected. Turning it on is a one-line change
+ * in the config, for whoever compiles from source and wants the behaviour.
+ */
+function escapeMarkup(text: string): string {
+  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+/** Raw HTML inside a markdown body, shown as text rather than rendered */
+const markdownEscaped = new Marked({
+  renderer: {
+    html(token) {
+      return escapeMarkup(token.text);
+    },
+  },
+});
+
+export function markdownToHtml(text: string): string {
+  const parsed = __XPEDIA_ALLOW_HTML__ ? marked.parse(text) : markdownEscaped.parse(text);
+  return parsed as string;
+}
 
 /**
  * Extensions that are read as raw bytes and never shown directly.
@@ -188,10 +216,10 @@ export function usefulFileName(name: string) {
   // because the filter only sees the name, and the folder keeps fonts and other
   // binary DAT files out.
   if (/[\\/]geodata[\\/][^\\/]+\.dat$/i.test(name)) return true;
-  // Article bodies may be `Language/STR_ID.<lang>.html` (or `.txt`) instead of
+  // Article bodies may be `Language/STR_ID.<lang>.html` (or `.txt`, `.md`) instead of
   // yaml. Restricted to the Language folder so a pack's other HTML is still
   // not decompressed.
-  if (/[\\/]language[\\/][^\\/]+\.(html|txt)$/i.test(name)) return true;
+  if (/[\\/]language[\\/][^\\/]+\.(html|txt|md)$/i.test(name)) return true;
   // The player's mod activation list, see `isModActivationList`. Without this the
   // file is never decompressed, so a pack's enabled/disabled state is invisible.
   return isModActivationList(name.split(/[/\\]/).filter((p) => p !== ""));
@@ -347,7 +375,14 @@ export function loadModsAndLng(
 
     try {
       if (f.type === "lng") {
-        const data = f.ext === "yml" ? loadYaml(f.text) : f.text;
+        const data =
+          f.ext === "yml"
+            ? loadYaml(f.text)
+            : f.ext === "md"
+              ? markdownToHtml(f.text)
+              : __XPEDIA_ALLOW_HTML__
+                ? f.text
+                : escapeMarkup(f.text);
 
         if (typeof data === "object" && data != null) {
           // A language file normally declares one language at the top level, but

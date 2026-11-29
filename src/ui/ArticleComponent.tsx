@@ -32,6 +32,7 @@ import DeploymentComponent from "./DeploymentDataComponent";
 import { environmentalConditions } from "./EnviroConditionsComponent";
 import EventScriptComponent from "./EventScriptComponent";
 import FacilityComponent from "./FacilityComponent";
+import { InventoryGrid } from "./InventoryGrid";
 import ItemComponent from "./ItemComponent";
 import MainTable, { type MainTableRenderer } from "./MainTable";
 import ManufactureComponent from "./ManufactureComponent";
@@ -260,6 +261,76 @@ function collectionEntry(collection: string, id: string): Entry | undefined {
   return undefined;
 }
 
+/**
+ * A section's own page: the whole inventory drawn as on an armor page, with
+ * this section's cells highlighted, over the section's own rows. A component
+ * rather than a `TableConfig` because the diagram needs the entry's id.
+ */
+const InventorySectionComponent = ({ entry }: { entry: Entry }) => (
+  <MainTable
+    of={entry}
+    title="INVENTORY_SECTIONS"
+    sort={{ last: ["invType", "slots", "costs", "items"] }}
+    before={
+      <tr>
+        <td colSpan={2}>
+          <InventoryGrid highlight={entry.uid} />
+        </td>
+      </tr>
+    }
+    rows={{
+      invType: ({ val }) => {
+        // A kind the pack leaves to the game's own ruleset has no number to
+        // print, so the row is absent rather than reading "undefined"
+        const name = invTypeName(val);
+        return name == null ? null : (
+          <tr>
+            <td className="row-name">
+              <Val of="invType" capital={true} />
+            </td>
+            <td>
+              <Val of={name} />
+            </td>
+          </tr>
+        );
+      },
+      slots: ({ val }) => {
+        const slots = val as [number, number][];
+        if (!slots?.length) return null;
+        const width = Math.max(...slots.map((s) => s[0])) + 1;
+        const height = Math.max(...slots.map((s) => s[1])) + 1;
+        return (
+          <tr>
+            <td className="row-name">
+              <Val of="slots" capital={true} />
+            </td>
+            <td>
+              {slots.length} <Tr text="xpediaSlotCells" postfix={` (${width} x ${height})`} />
+            </td>
+          </tr>
+        );
+      },
+      // `costs` maps every other section to the time a move into it takes, which
+      // is a table of its own rather than one long row
+      costs: ({ val }) =>
+        val == null ? null : (
+          <>
+            <tr>
+              <td colSpan={2} className="table-subheader">
+                <Val of="costs" />
+              </td>
+            </tr>
+            <tr>
+              <td colSpan={2}>
+                <MainTable of={val} />
+              </td>
+            </tr>
+          </>
+        ),
+    }}
+  />
+);
+
 const renderers: { [collection: string]: ArticleComponentRenderer | TableConfig } = {
   enviroEffects: {
     special: {
@@ -326,63 +397,7 @@ const renderers: { [collection: string]: ArticleComponentRenderer | TableConfig 
   },
   events: {},
   eventScripts: EventScriptComponent,
-  inventorySections: {
-    title: "INVENTORY_SECTIONS",
-    sort: { last: ["invType", "slots", "costs", "items"] },
-    // These three draw their own rows, because each has a case where the pack
-    // states nothing: `special` renderers always emit a row, which would leave
-    // an empty "Slots" line on every hand.
-    rows: {
-      invType: ({ val }) => {
-        // A kind the pack leaves to the game's own ruleset has no number to
-        // print, so the row is absent rather than reading "undefined"
-        const name = invTypeName(val);
-        return name == null ? null : (
-          <tr>
-            <td className="row-name">
-              <Val of="invType" capital={true} />
-            </td>
-            <td>
-              <Val of={name} />
-            </td>
-          </tr>
-        );
-      },
-      slots: ({ val }) => {
-        const slots = val as [number, number][];
-        if (!slots?.length) return null;
-        const width = Math.max(...slots.map((s) => s[0])) + 1;
-        const height = Math.max(...slots.map((s) => s[1])) + 1;
-        return (
-          <tr>
-            <td className="row-name">
-              <Val of="slots" capital={true} />
-            </td>
-            <td>
-              {slots.length} <Tr text="xpediaSlotCells" postfix={` (${width} x ${height})`} />
-            </td>
-          </tr>
-        );
-      },
-      // `costs` maps every other section to the time a move into it takes, which
-      // is a table of its own rather than one long row
-      costs: ({ val }) =>
-        val == null ? null : (
-          <>
-            <tr>
-              <td colSpan={2} className="table-subheader">
-                <Val of="costs" />
-              </td>
-            </tr>
-            <tr>
-              <td colSpan={2}>
-                <MainTable of={val} />
-              </td>
-            </tr>
-          </>
-        ),
-    },
-  },
+  inventorySections: InventorySectionComponent,
 };
 
 /**

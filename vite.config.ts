@@ -8,6 +8,17 @@ import { viteSingleFile } from "vite-plugin-singlefile";
 import { builtinModsPayload } from "./scripts/builtinMods.mjs";
 import { devBuildNumber as nextDevBuildNumber, versionDefines } from "./scripts/version.mjs";
 
+/**
+ * Whether article bodies may carry raw HTML, rendered through
+ * `dangerouslySetInnerHTML`. Off in the official build: an `.html` body is
+ * shown as escaped text, and raw HTML inside a markdown body is escaped too,
+ * so a pack cannot inject its own markup into the page. Turn this to `true`
+ * (and rebuild) if you compile from source and want the old behaviour.
+ * The CLI builds use esbuild rather than this config, so they carry the same
+ * value in their own `define` — keep them in step.
+ */
+const ACCEPT_HTML = false;
+
 export default defineConfig(({ mode }) => {
   return {
     plugins: [
@@ -25,6 +36,7 @@ export default defineConfig(({ mode }) => {
     publicDir: `../public`,
     define: {
       DEBUG: mode === "development",
+      __XPEDIA_ALLOW_HTML__: JSON.stringify(ACCEPT_HTML),
       // The version and the build number are frozen into the bundle, so a copy
       // of the page prints its own numbers rather than reading them from the
       // machine it happens to run on. The dev server is the exception: it has no

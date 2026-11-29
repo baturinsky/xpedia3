@@ -35,6 +35,7 @@ fs.mkdirSync(seaDir, { recursive: true });
 // `build-cli.mjs` has no meaning there; minified, because nobody reads the
 // code in the blob. `define` matches the `.mjs` build: without it the version
 // constants would survive into the bundle and throw.
+// `__XPEDIA_ALLOW_HTML__` matches `ACCEPT_HTML` in `vite.config.ts`.
 await esbuild.build({
   entryPoints: [path.join(root, "src", "cliMain.ts")],
   bundle: true,
@@ -44,7 +45,7 @@ await esbuild.build({
   minify: true,
   outfile: bundleFile,
   plugins: [embeddedModules()],
-  define: versionDefines(),
+  define: { ...versionDefines(), __XPEDIA_ALLOW_HTML__: "false" },
   legalComments: "none",
   logLevel: "info",
 });

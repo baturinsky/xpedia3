@@ -995,7 +995,7 @@ en-US:
   STR_LEFT_HAND: "LEFT HAND"
   STR_RIGHT_SHOULDER: "RIGHT SHOULDER"
   STR_LEFT_SHOULDER: "LEFT SHOULDER"
-  STR_BACK_PACK: "BACK PACK"
+  STR_BACK_PACK: "BACKPACK"
   STR_BELT: "BELT"
   STR_IS_UNDER_ALIEN_CONTROL_MALE: "{0}{NEWLINE}is under alien control"
   STR_IS_UNDER_ALIEN_CONTROL_FEMALE: "{0}{NEWLINE}is under alien control"
@@ -3278,6 +3278,8 @@ en-US:
   invHand: Hand
   invGround: Ground
   xpediaSlotCells: cells
+  xpediaInventoryLayout: "Inventory layout"
+  xpediaInventoryNoAccess: "This armor has no inventory."
   #Items and attacks
   ammo: Ammo groups
   damageAlter: Damage parameters

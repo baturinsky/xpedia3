@@ -89,8 +89,8 @@ export function isText(name: string) {
   const ext = lower.substring(lower.lastIndexOf(".") + 1);
   // `cfg` is here for `user/options.cfg`, the player's mod activation list
   if (ext === "rul" || ext === "yml" || ext === "cfg") return true;
-  // Article bodies may be `Language/STR_ID.<lang>.html` or `.txt`
-  if (ext !== "html" && ext !== "txt") return false;
+  // Article bodies may be `Language/STR_ID.<lang>.html` or `.txt` or `.md`
+  if (ext !== "html" && ext !== "txt" && ext !== "md") return false;
   const parts = lower.split("/");
   return parts.length > 1 && parts[parts.length - 2] === "language";
 }

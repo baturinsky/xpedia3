@@ -20,6 +20,12 @@ declare const __XPEDIA_STAMP__: string;
  * nothing about where a pack may come from.
  */
 declare const __XPEDIA_DEV_PACKS__: string;
+/**
+ * Whether article bodies may carry raw HTML. `false` in the official build
+ * (see `ACCEPT_HTML` in `vite.config.ts`): HTML bodies are shown as escaped
+ * text and raw HTML in markdown is escaped too.
+ */
+declare const __XPEDIA_ALLOW_HTML__: boolean;
 
 /**
  * Properties the app hangs on `window` that the DOM lib does not know about.

@@ -39,7 +39,8 @@ await esbuild.build({
   // does; without them the reference would survive into the bundle and throw.
   // `bump` is off: `npm run cli` builds the page first, and the CLI reports that
   // build's number rather than claiming the next one.
-  define: versionDefines(),
+  // `__XPEDIA_ALLOW_HTML__` matches `ACCEPT_HTML` in `vite.config.ts`.
+  define: { ...versionDefines(), __XPEDIA_ALLOW_HTML__: "false" },
   banner: {
     js: [
       "import { createRequire as __createRequire } from 'node:module';",

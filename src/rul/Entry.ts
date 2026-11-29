@@ -649,8 +649,9 @@ export class DamageType extends Entry {
   /** Items that deal this damage (their `damageType`/`damageAlter` names it) */
   dealingItems?: string[];
   /** Items that grant resistance to this damage type, via the
-   *  `ITEM_RESIST_TYPE_<n>` tag script (see the item's Tags subtable) */
-  resistItems?: string[];
+   *  `ITEM_RESIST_TYPE_<n>` tag script (see the item's Tags subtable), with the
+   *  coefficient and minimum each one grants */
+  resistItems?: { [item: string]: string };
   commendations?: string[];
   enviroEffects?: string[];
 
@@ -771,12 +772,12 @@ export class InventorySection extends Entry {
     // `type` is taken out of the raw node so `from` cannot copy it over `id`
     // through `Entry`'s `set type`, and kept as `invType` instead.
     //
-    // It stays absent when the pack does not state it, rather than falling back
-    // to the engine's `INV_SLOT` default: a pack may override only part of a
-    // section and leave the rest to the game's own `standard` ruleset, which the
-    // pedia does not read. XComFiles does exactly that — its hands have no
-    // `type`, `x` or `y` at all, and they are hands because the stock ruleset
-    // says so. Printing "INV_SLOT" there would be inventing data.
+    // The stock sections are merged under every pack as a builtin
+    // (`XpediaInventory.rul`, the game's `standard` `inventories.rul`), so a
+    // section that states only part of itself — XCom Files' hands state
+    // nothing but `costs` — still resolves to the position and kind the game
+    // draws. A section declared from scratch that states neither keeps them
+    // absent rather than inventing the engine's `INV_SLOT` at 0,0.
     const { type, ...rest } = raw ?? {};
     this.from({ ...rest, invType: type == null ? undefined : Number(type) });
   }
@@ -1906,6 +1907,11 @@ export class Item extends Entry {
   psiVision?: number;
   invSize: string;
   weight?: number;
+  /** Fixed armor built-ins cannot be moved, so they block the cells they sit in */
+  fixedWeapon?: boolean;
+  defaultInventorySlot?: string;
+  defaultInvSlotX?: number;
+  defaultInvSlotY?: number;
   clipSize?: number;
   kneelBonus?: number;
   turretType?: number;
@@ -2005,16 +2011,6 @@ export class Item extends Entry {
     if (this.damageAlter?.ResistType != null) {
       const idx = damageTypeIndex(this.damageAlter.ResistType);
       if (idx != null) backLink(this.uid, [damageTypes[idx]], "damageTypes", "dealingItems");
-    }
-
-    // Resistance gear: an item whose `ITEM_RESIST_TYPE_<n>` tag has a nonzero
-    // minimum grants resistance to that damage type through the pack's script
-    // (the same gate the Tags subtable interprets) — the damage type's page
-    // lists it there, beside the weapons that deal the damage.
-    for (let n = 0; n < damageTypes.length; n++) {
-      const min = this.tags?.[`ITEM_MINIMUM_RESIST_TYPE_${n}`];
-      if (this.tags?.[`ITEM_RESIST_TYPE_${n}`] != null && min != null && min !== 0)
-        backLink(this.uid, [damageTypes[n]], "damageTypes", "resistItems");
     }
 
     this.attacks();
