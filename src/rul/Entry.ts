@@ -1311,6 +1311,7 @@ export class Research extends Entry {
   unlocks?: string[];
   dependencies?: string[];
   requires?: string[];
+  disables?: string[];
   // Backlinks, built by `Ruleset` (see `backLink` calls there). The names carry
   // the access rule: (all of `dependencies`) OR (any of `unlockedByAnyOf`), plus
   // all of `requires`. `requiredTogetherFor` is who needs this one as part of
@@ -1319,6 +1320,19 @@ export class Research extends Entry {
   requiredTogetherFor?: string[];
   unlockedByAnyOf?: string[];
   getForFreeFrom?: string[];
+  // Exclusive-path backlinks (see `researchExclusive.ts`): `disabledBy` is who
+  // permanently blocks this one, `strictDependents` are the topics that cannot
+  // be finished without it (transitive, reachable-without subtracted),
+  // `alternativeDependents` are the topics that need it only as one side of a
+  // choice, each entry carrying its one-of group. The mirror pair,
+  // `strictlyRequiresBlocked` / `alternativelyRequiresBlocked`, is from a
+  // dependent's side: the blocked topics it strictly needs, and its one-of
+  // groups over blocked topics.
+  disabledBy?: string[];
+  strictDependents?: string[];
+  alternativeDependents?: { topic: string; with: string[] }[];
+  strictlyRequiresBlocked?: string[];
+  alternativelyRequiresBlocked?: string[][];
   // Bottleneck scores (see `researchBottlenecks.ts`): stamped by `Ruleset`
   // when this topic is a major gate — at least three topics sit behind it in
   // their strict dependency cone (topics reachable without it, through a

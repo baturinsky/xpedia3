@@ -35,6 +35,7 @@ import {
   VoiceSet,
 } from "./Entry";
 import { computeResearchBottlenecks } from "./researchBottlenecks";
+import { computeResearchExclusive } from "./researchExclusive";
 import {
   computeResearchInterest,
   INTEREST_THRESHOLDS,
@@ -1709,6 +1710,7 @@ export default class Ruleset {
       backLink(research.name, research.dependencies ?? null, rul.research, "requiredTogetherFor");
       backLink(research.name, research.unlocks ?? null, rul.research, "unlockedByAnyOf");
       backLink(research.name, research.getOneFree ?? null, rul.research, "getForFreeFrom");
+      backLink(research.name, research.disables ?? null, rul.research, "disabledBy");
 
       if (research.lookup && research.name !== research.lookup && this.research[research.lookup]) {
         const lookup = this.research[research.lookup];
@@ -1797,6 +1799,25 @@ export default class Ruleset {
       topic.gatesTopics = stats.dominated;
       topic.gatesValue = stats.weight;
       topic.gatesScore = stats.score;
+    }
+
+    // Exclusive paths (see `researchExclusive.ts`): for every permanently
+    // blockable topic — one another topic lists in `disables` — the topics
+    // strictly behind it and the ones needing it only as one side of a
+    // choice, backlinked both ways. Stamped only where the lists are
+    // non-empty, so the rows appear exactly for the paths that matter.
+    const exclusive = computeResearchExclusive(this.research, granted);
+    for (const [name, list] of exclusive.strictDependents) {
+      if (list.length) this.research[name].strictDependents = list;
+    }
+    for (const [name, list] of exclusive.alternativeDependents) {
+      if (list.length) this.research[name].alternativeDependents = list;
+    }
+    for (const [name, list] of exclusive.strictlyRequires) {
+      if (list.length) this.research[name].strictlyRequiresBlocked = list;
+    }
+    for (const [name, list] of exclusive.alternativelyRequires) {
+      if (list.length) this.research[name].alternativelyRequiresBlocked = list;
     }
 
     // Interest points of interest (see `researchInterest.ts`): shortcut hubs,

@@ -16,9 +16,14 @@ const longLists = [
   "dependencies",
   "unlockedByAnyOf",
   "requires",
+  "strictlyRequiresBlocked",
+  "alternativelyRequiresBlocked",
   "unlocks",
   "requiredTogetherFor",
+  "strictDependents",
+  "alternativeDependents",
   "disables",
+  "disabledBy",
   "seeAlso",
   "allowsBuying",
   "requiresBaseFunc",
@@ -98,6 +103,36 @@ export const ResearchComponent = ({ entry }: { entry: Entry }) => {
   const special: { [field: string]: MainTableRenderer } = Object.fromEntries(
     wide.map((field) => [field, centred]),
   );
+  // The one-of blocks carry structure a plain list cannot show: each
+  // alternative dependent is annotated with its sibling group, and each
+  // alternative group draws on its own line so separate choices do not read
+  // as one long list.
+  if (wide.includes("alternativeDependents")) {
+    special.alternativeDependents = ({ val }) => (
+      <div className="centered-text">
+        <PaginatedList items={val as { topic: string; with: string[] }[]}>
+          {(shown) =>
+            shown.map((e) => (
+              <div key={`${e.topic}|${e.with.join(",")}`}>
+                <Val of={e.topic} /> (one of: <Val of={e.with} />)
+              </div>
+            ))
+          }
+        </PaginatedList>
+      </div>
+    );
+  }
+  if (wide.includes("alternativelyRequiresBlocked")) {
+    special.alternativelyRequiresBlocked = ({ val }) => (
+      <div className="centered-text">
+        {(val as string[][]).map((group) => (
+          <div key={group.join(",")}>
+            <Val of={group} />
+          </div>
+        ))}
+      </div>
+    );
+  }
 
   return (
     <MainTable
