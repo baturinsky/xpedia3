@@ -29,7 +29,7 @@ export interface TagRow {
   statKey?: string;
   /** Damage-type index ending the label in "(vs …)", for damage-returned tags. */
   vsDt?: number;
-  /** Plain text for the value cell, e.g. `30% (min 50%)` or `-2`. */
+  /** Plain text for the value cell, e.g. `-70%, min 50%` or `-2`. */
   valueText: string;
 }
 
@@ -86,7 +86,7 @@ export function interpretTags(tags: Record<string, number | string> | undefined)
           key: `ITEM_RESIST_TYPE_${n}`,
           labelKey: "xpediaTagsResist",
           dt: n,
-          valueText: `${coeff}% (min ${min}%)`,
+          valueText: `${signed(coeff - 100)}%, min ${min}%`,
         });
       }
     }

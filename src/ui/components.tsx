@@ -13,6 +13,7 @@ import { emptyImg } from "../imgPlaceholders";
 import { resolveImage } from "../packSource";
 import type { AlterMap, BonusMap } from "../rul/Entry";
 import { rul, sortFirstLast } from "../rul/Ruleset";
+import { uniqueRowKeys } from "../rul/rowKeys";
 import { state, update } from "../state";
 import { allFieldValuesOf, imageDataToUrl } from "../util";
 import { TipScopeContext, Tr, tipKeyFor, Val } from "./Val";
@@ -966,6 +967,12 @@ export function SectionTable(props: SectionTableProps) {
     );
   }
 
+  // Keys for the rows as drawn, computed over the whole list the revealed
+  // batches are a prefix of, so a batch boundary never re-keys a row. A row is
+  // named after its entry, but attacks of one item share its uid: duplicate
+  // keys leave the old order on screen after a re-sort.
+  const rowKeys = uniqueRowKeys(sorted.map((entry, i) => String(entry.sortField("id", true) ?? i)));
+
   function sortBy(field: string) {
     if (field !== sortField) {
       setSortField(field);
@@ -1219,7 +1226,7 @@ export function SectionTable(props: SectionTableProps) {
             </thead>
             <tbody>
               {visibleRows.map((entry, i) => (
-                <tr key={String(entry.sortField("id", true) ?? i)}>
+                <tr key={rowKeys[i]}>
                   {shownFields.map((field) => (
                     <td key={field} className={`st-${field}`}>
                       <Val

@@ -41,8 +41,8 @@ eq(
 );
 eq(
   pack.damageTypes?.STR_DAMAGE_SMOKE?.resistItems,
-  { STR_MASK: "30% (min 50%)" },
-  "the gated gear is listed under resistItems, with its coefficient and minimum",
+  { STR_MASK: "-70%, min 50%" },
+  "the gated gear is listed under resistItems, with its signed change and minimum",
 );
 eq(
   pack.damageTypes?.STR_DAMAGE_SMOKE?.dealingItems ?? [],

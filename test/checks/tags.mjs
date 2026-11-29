@@ -24,7 +24,12 @@ const run = (tags) => interpretTags(tags);
   eq(rows.length, 2, "gas mask yields two rows");
   eq(
     rows[0],
-    { key: "ITEM_RESIST_TYPE_9", labelKey: "xpediaTagsResist", dt: 9, valueText: "30% (min 50%)" },
+    {
+      key: "ITEM_RESIST_TYPE_9",
+      labelKey: "xpediaTagsResist",
+      dt: 9,
+      valueText: "-70%, min 50%",
+    },
     "the smoke resistance, minimally gated",
   );
   eq(
@@ -48,6 +53,23 @@ const run = (tags) => interpretTags(tags);
     raw.map((t) => t.name),
     ["ITEM_MINIMUM_RESIST_TYPE_2", "ITEM_RESIST_TYPE_2", "ITEM_RESIST_TYPE_3"],
     "all three fall through, sorted by name",
+  );
+}
+
+// The Luxury Fur: resist is a damage multiplier, so below 100% is better
+// (less damage taken) and above 100% is worse. The signed change against the
+// 100% baseline stays explicit so a "resist" of 120% cannot read as help.
+{
+  const { rows } = run({
+    ITEM_RESIST_TYPE_18: 70,
+    ITEM_MINIMUM_RESIST_TYPE_18: 30,
+    ITEM_RESIST_TYPE_2: 120,
+    ITEM_MINIMUM_RESIST_TYPE_2: 1,
+  });
+  eq(
+    rows.map((r) => r.valueText),
+    ["+20%, min 1%", "-30%, min 30%"],
+    "burn worsens, cold improves",
   );
 }
 

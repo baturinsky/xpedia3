@@ -2700,7 +2700,7 @@ en-US:
   xpediaEncounterConvertedFrom: Converted from
   xpediaEncounterZombie: Zombie
   xpediaTagsResist: Resists
-  tip_xpediaTagsResist: The unit's resistance to this damage type is pulled toward the minimum. A lower coefficient pushes it closer to the minimum, a higher one less far, and nothing happens while the unit already resists at or above the minimum.
+  tip_xpediaTagsResist: "The value is the change to the unit's damage multiplier for this damage type (100% is normal): negative means the unit takes that much less damage, positive that much more. The resistance is pulled toward the minimum, and nothing happens while the unit already resists at or above the minimum."
   xpediaTagsResistSlot: Resistance slot
   tip_xpediaTagsResistSlot: Only the first item in each resistance slot on a unit supplies its resistances. Extra such items in the same slot do nothing.
   xpediaTagsEnergyShield: Energy shield

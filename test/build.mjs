@@ -27,6 +27,7 @@ const modules = [
   ["src/ui/raceWeights.ts", "raceweights.mjs"],
   ["src/rul/tagInterpretation.ts", "taginterpretation.mjs"],
   ["src/rul/inventoryLayout.ts", "inventorylayout.mjs"],
+  ["src/rul/rowKeys.ts", "rowkeys.mjs"],
 ];
 
 /**

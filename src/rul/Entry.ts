@@ -650,7 +650,7 @@ export class DamageType extends Entry {
   dealingItems?: string[];
   /** Items that grant resistance to this damage type, via the
    *  `ITEM_RESIST_TYPE_<n>` tag script (see the item's Tags subtable), with the
-   *  coefficient and minimum each one grants */
+   *  signed change and minimum each one grants */
   resistItems?: { [item: string]: string };
   commendations?: string[];
   enviroEffects?: string[];
