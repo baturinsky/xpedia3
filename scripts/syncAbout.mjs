@@ -22,7 +22,7 @@ import path from "node:path";
 
 const root = path.resolve(import.meta.dirname, "..");
 const readmePath = path.join(root, "readme.md");
-const articlePath = path.join(root, "src/builtinMods/mods/xpedia/Language/STR_ABOUT_XPEDIA_HTML.en-US.md");
+const articlePath = path.join(root, "src/builtinMods/mods/xpedia/Language/aboutXpediaArticle.en-US.md");
 
 const readme = fs.readFileSync(readmePath, "utf8");
 

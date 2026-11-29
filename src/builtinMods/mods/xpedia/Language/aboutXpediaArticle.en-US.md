@@ -11,13 +11,11 @@ It harvests the data from the modpacks themselves, all you need is to provide it
 - In command line version - also accept directories and OpenXCom installations.
 - Very flexible export function to create xpedia versions with inlined mod data, to bundle with your mod or publish in the web.
 
-Project canonical home, best place to give feedback is through "Issues" here: https://github.com/baturinsky/xpedia3
+Project canonical home, best place to give feedback is through "Issues" here: [https://github.com/baturinsky/xpedia3](https://github.com/baturinsky/xpedia3)
 
-The latest HTML version location is https://github.com/baturinsky/xpedia3/blob/main/build
+The latest HTML version location is [https://github.com/baturinsky/xpedia3/blob/main/build](https://github.com/baturinsky/xpedia3/blob/main/build)
 
-Live online versions for Xcom Files and X-Piratez: https://baturinsky.gitlab.io/xpedia
-
-${screenshots}
+Live online versions for Xcom Files and X-Piratez: [https://baturinsky.gitlab.io/xpedia](https://baturinsky.gitlab.io/xpedia)
 
 ### How to use XPedia
 
@@ -40,7 +38,7 @@ larger). Audio is never bundled — only referenced.
 
 There are two CLI versions, with only difference that one is node.js script (and therefore needs node installed), and the other is exe (i.e. needs windows and much bigger).
 
-They are located in https://github.com/baturinsky/xpedia3/tree/main/cli
+They are located in [https://github.com/baturinsky/xpedia3/tree/main/cli](https://github.com/baturinsky/xpedia3/tree/main/cli)
 
 If you use the exe version, replace node `xpedia-cli.mjs` with `xpedia-cli.exe`
 

@@ -21,13 +21,9 @@ Live online versions for Xcom Files and X-Piratez: [https://baturinsky.gitlab.io
 <!-- xpedia:exclude -->
 #### Screenshots
 
-![World map](docs/screenshots/worldmap.webp)
-
-![Data table](docs/screenshots/table.webp)
-
-![Deployments](docs/screenshots/deployments.webp)
-
-![Armors](docs/screenshots/armor1.webp)
+| ![World map](docs/screenshots/worldmap.webp) | ![Data table](docs/screenshots/table.webp) |
+| --- | --- |
+| ![Deployments](docs/screenshots/deployments.webp) | ![Armors](docs/screenshots/armor1.webp) |
 <!-- /xpedia:exclude -->
 
 ### How to use XPedia
