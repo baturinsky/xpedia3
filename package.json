@@ -6,8 +6,8 @@
   "type": "module",
   "license": "MIT",
   "scripts": {
-    "start": "vite",
-    "build": "vite build",
+    "start": "node scripts/syncAbout.mjs && vite",
+    "build": "node scripts/syncAbout.mjs && vite build",
     "min": "vite build --mode=min",
     "cli": "vite build && node scripts/build-cli.mjs",
     "cli:exe": "npm run cli && bun build --compile cli/xpedia-cli.mjs --outfile cli/xpedia-cli-bun.exe",
@@ -15,7 +15,7 @@
     "check": "tsc -p src/tsconfig.json --noEmit && tsc -p tsconfig.tools.json",
     "format": "biome format --write .",
     "lint": "biome check .",
-    "test": "node test/run.mjs",
+    "test": "node scripts/syncAbout.mjs && node test/run.mjs",
     "export-gitlab": "npm run cli && node scripts/export-gitlab.mjs currentVersion"
   },
   "//pinned": "React, its renderer and the data grid are held at the versions the tables were written against. A caret range would pull React 19.3 and react-data-grid beta.64 on the next install, which is a large unrequested change to the section tables.",

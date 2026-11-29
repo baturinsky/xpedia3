@@ -311,8 +311,14 @@ function builtinModsFolder() {
     configureServer(server: ViteDevServer) {
       const root = `${import.meta.dirname}/src/builtinMods`;
       server.watcher.add(root);
+      // The About article is ported from the readme before every start, so a
+      // readme edit only reaches it on the next start; watching it too makes
+      // the same edit reload the page instead.
+      const readme = `${import.meta.dirname}/readme.md`;
+      server.watcher.add(readme);
       const rebuild = (file: string) => {
-        if (!file.replace(/\\/g, "/").includes("/src/builtinMods/")) return;
+        const at = file.replace(/\\/g, "/");
+        if (!at.includes("/src/builtinMods/") && at !== readme.replace(/\\/g, "/")) return;
         const module = server.moduleGraph.getModuleById(virtualId);
         if (module) server.moduleGraph.invalidateModule(module);
         server.ws.send({ type: "full-reload" });
