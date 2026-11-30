@@ -477,9 +477,10 @@ for (const name of [
 }
 
 /**
- * The `A-Z` toggle has to change the category order and leave the pedia's own
- * sections alone: the first is what the reader is choosing, the second is the
- * order the pack authored, which groups related pages.
+ * Categories are always alphabetical, whichever way the `A-Z` toggle
+ * stands: the toggle governs only the articles *inside* a section. The
+ * pedia's own sections keep the pack's order either way, because that
+ * order is authored and groups related pages.
  */
 function checkOrder(rul, label) {
   const fixed = rul.typeSectionOrder(false);
@@ -493,6 +494,11 @@ function checkOrder(rul, label) {
       i === 0 || rul.sortStringsAndNumbers([sorted[i - 1].id, s.id])[0] === sorted[i - 1].id,
   );
   ok(inOrder, `${label}: A-Z puts the categories in alphabetical order`);
+  eq(
+    fixed.map((s) => s.id),
+    sorted.map((s) => s.id),
+    `${label}: categories are alphabetical with the toggle off too`,
+  );
 
   eq(
     rul.sectionOrder(false).map((s) => s.id),

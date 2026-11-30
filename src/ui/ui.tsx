@@ -38,6 +38,7 @@ import { inlineLanguageNames, inlineLanguagePacks, loadLanguagePack } from "../p
 import { rul } from "../rul/Ruleset";
 import { ArticleComponent } from "./ArticleComponent";
 import { AudioDialog } from "./Audio";
+import { hideBootSplash } from "./bootSplash";
 import { Divider } from "./components";
 import ExportDialog from "./ExportDialog";
 import { ArchiveFiles, ConfirmDialog, CurrentAssets, SlowProcessStatus, selectPack } from "./files";
@@ -431,7 +432,7 @@ function NavDropdown() {
             ))}
           </div>
           <div className="navbar-custom navbar-list">
-            {rul?.typeSectionOrder(state.alphabeticalSort)?.map((s) => (
+            {rul?.typeSectionOrder()?.map((s) => (
               <a
                 key={s.id}
                 href={`##${s.id}`}
@@ -675,16 +676,14 @@ function SearchBox() {
 function SectionsList() {
   if (!rul) return;
   // The pedia's own sections keep the pack's order (it is authored, and groups
-  // related pages); only the categories follow the `A-Z` toggle. Both lists
+  // related pages); the categories are always alphabetical. Both lists
   // come from the same helpers the `<`/`>` arrows walk (`Ruleset.sectionOrder`
   // and friends), so a category cannot be listed in one order and stepped
   // through in another.
   // The `CATEGORIES` page lists the category articles, so it heads this very
   // list rather than being an entry of it. It stays in the order the arrows
   // walk (`typeSectionOrder`); only the display skips it.
-  const categories = rul
-    .typeSectionOrder(state.alphabeticalSort)
-    .filter((s) => s.id !== "CATEGORIES");
+  const categories = rul.typeSectionOrder().filter((s) => s.id !== "CATEGORIES");
   // With no pack the only sections are XPedia's own (currently just About
   // Xpedia), so the landing page shows the bare list of links: no "Pedia
   // sections" and "Categories" headings, and no empty categories column.
@@ -819,6 +818,9 @@ export function Clickable(props: {
 const rootKey = "__xpediaRoot";
 
 export function initUI() {
+  // The splash covered the seconds the first pack took to load; the app
+  // takes over from here
+  hideBootSplash();
   const container = document.body as HTMLElement & { [rootKey]?: Root };
   if (!container[rootKey]) container[rootKey] = createRoot(container);
   container[rootKey]?.render(<UI />);

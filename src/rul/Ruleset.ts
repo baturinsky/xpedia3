@@ -2233,12 +2233,15 @@ export default class Ruleset {
   /**
    * The categories in the order the menus show them and `<`/`>` walks them.
    *
-   * Only this list follows the `A-Z` toggle: the pedia's own sections keep the
-   * pack's declared order either way, because that order is authored (it groups
-   * related pages) while the categories are just the generated entry tables.
+   * Categories are always alphabetical: they are generated entry tables, so
+   * a stable A-Z order is what the reader expects everywhere. The `A-Z`
+   * toggle governs only what is *inside* a section (`Section.articles`),
+   * not which section comes next. The argument is kept for callers that
+   * still pass it.
    */
+  // biome-ignore lint/correctness/noUnusedFunctionParameters: `alphabetical` is retained for call-site compatibility
   typeSectionOrder(alphabetical = false) {
-    return alphabetical ? this.sortedTypeSections() : this.typeSectionsOrder;
+    return this.sortedTypeSections();
   }
 
   /**
@@ -2246,10 +2249,15 @@ export default class Ruleset {
    *
    * Everything that lists or steps through sections goes through here, so the
    * navbar, the landing page and the arrows cannot disagree about what comes
-   * next. See `typeSectionOrder` for what the toggle affects.
+   * next. The pedia's own sections keep the pack's order (it is authored);
+   * the categories are always alphabetical, see `typeSectionOrder`. The
+   * `alphabetical` argument is kept for call-site compatibility and no
+   * longer changes the section order — it still governs the article order
+   * inside each section through `Section.articles`.
    */
+  // biome-ignore lint/correctness/noUnusedFunctionParameters: `alphabetical` is retained for call-site compatibility
   sectionOrder(alphabetical = false) {
-    return [...this.sectionsOrder, ...this.typeSectionOrder(alphabetical)];
+    return [...this.sectionsOrder, ...this.typeSectionOrder()];
   }
 
   parseArticles(data: YamlValue) {

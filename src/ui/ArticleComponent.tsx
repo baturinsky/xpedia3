@@ -43,6 +43,7 @@ import MissionComponent from "./MissionComponent";
 import MissionScriptComponent from "./MissionScriptComponent";
 import ResearchComponent, { ResearchRoot } from "./ResearchComponent";
 import StartingConditionsComponent from "./StartingConditionsComponent";
+import { groupSearchResults } from "./searchGroups";
 import { battlescapeTerrainData } from "./TerrainDataComponent";
 import TrajectoryComponent from "./TrajectoryComponent";
 import { TrajectoryFocusProvider } from "./trajectoryFocus";
@@ -1116,7 +1117,6 @@ function DifficultiesTable() {
 function SearchResults() {
   const query = state.searchQuery.toLowerCase();
   const found = state.found;
-  const matches = (a: string) => (rul.tr(a) ?? "").toLowerCase().includes(query);
 
   const searchingFor = (
     <>
@@ -1152,16 +1152,40 @@ function SearchResults() {
       </div>
     );
 
-  const primary = found.filter(matches).slice(0, 200);
-  const secondary = found.filter((a) => !matches(a)).slice(0, 200);
+  // Group by the section the article belongs to: an article in two
+  // sections is listed in both, and groups with an identical list share
+  // one heading. Each group is plain text — `Items: x, y, z` — and the
+  // links inside a group follow the `A-Z` button, as anywhere else.
+  const groups = groupSearchResults(
+    found,
+    (id) => rul.article(id)?.sections.map((s) => s.id) ?? [],
+    (ids) => rul.sortStringsAndNumbers(ids),
+  );
 
   return (
     <div>
       Searching "<em>{state.searchQuery}</em>":
       <br />
-      <LinksPage key={`primary${query}`} links={primary} title="In Title" />
-      <br />
-      <LinksPage key={`secondary${query}`} links={secondary} title="In Body" />
+      {groups.map((group) => {
+        const links = state.alphabeticalSort ? rul.sortStringsAndNumbers(group.links) : group.links;
+        return (
+          <p key={group.sections.join("/")}>
+            {group.sections.map((section, i) => (
+              <Fragment key={section}>
+                {i > 0 && " / "}
+                <Val of={section} />
+              </Fragment>
+            ))}
+            :{" "}
+            {links.map((link, i) => (
+              <Fragment key={link}>
+                {i > 0 && ", "}
+                <Val of={link} />
+              </Fragment>
+            ))}
+          </p>
+        );
+      })}
     </div>
   );
 }
@@ -1335,11 +1359,11 @@ export function ArticleComponent() {
             happens is in the side column, see `sideMap`. */}
           {trajectory && <TrajectoryComponent key={article.id} entry={trajectory} />}
           {article.section === "CATEGORIES" && article.id !== "CATEGORIES" && (
-            <LinksPage links={rul.categories[article.id]} />
+            <LinksPage alwaysSorted links={rul.categories[article.id]} />
           )}
           {article.section === "MANUFACTURE_CATEGORIES" &&
             article.id !== "MANUFACTURE_CATEGORIES" && (
-              <LinksPage links={rul.manufactureCategories[article.id]} />
+              <LinksPage alwaysSorted links={rul.manufactureCategories[article.id]} />
             )}
           {/* Section pages put their own pedia text and illustration first, then
             the list of the articles in the section */}

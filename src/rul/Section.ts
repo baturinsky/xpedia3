@@ -78,8 +78,10 @@ export class Section {
    * Returns `this` when no other section has an article, which the caller reads
    * as "there is nowhere to go".
    *
-   * `alphabetical` only decides the order of the *categories*; the pedia's own
-   * sections keep the pack's order either way. See `Ruleset.sectionOrder`.
+   * `alphabetical` decides the article order *inside* each section only:
+   * the categories themselves are always alphabetical, see
+   * `Ruleset.sectionOrder`, while the pedia's own sections keep the pack's
+   * order either way.
    */
   adjacentSection(delta: number, alphabetical = false) {
     const as = Section.all(alphabetical);

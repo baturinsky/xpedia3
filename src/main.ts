@@ -7,6 +7,7 @@ import { loadPackFromLocation } from "./packUrl";
 import { rul } from "./rul/Ruleset";
 import type { Section } from "./rul/Section";
 import { article, section, state, update } from "./state";
+import { afterPaint, showBootSplash } from "./ui/bootSplash";
 import { type AnyRef, fromAnyRef } from "./ui/components";
 import { initUI } from "./ui/ui";
 import { clearHash } from "./util";
@@ -69,10 +70,19 @@ function goToHash() {
 }
 
 async function init() {
+  // The first pack takes seconds to read and parse, and the UI only mounts
+  // after it — without the splash the page would sit empty that long. Show
+  // it before anything slow, naming the pack when one is already known, and
+  // let it paint: the parse that follows blocks the main thread, so a
+  // splash written but not painted would never be seen.
+  const inlined = inlinePack();
+  const pack = inlined?.pack ?? state.packName;
+  showBootSplash(pack ? `Loading ${pack}…` : "Loading XPedia…");
+  await afterPaint();
+
   await initDB();
   // An exported HTML file carries its pack, so there is nothing to choose and
   // nothing stored in the database to restore: open it straight away
-  const inlined = inlinePack();
   if (inlined) {
     try {
       // `loadPackRul` also settles the opening language: the reader's own choice,

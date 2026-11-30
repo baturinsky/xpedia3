@@ -2613,6 +2613,13 @@ en-US:
   LOSRequired: LOS required?
   maxRange: Maximum range
   medikitTargetMatrix: Medikit target matrix
+  medikitTargetFriendlyDown: Friendly, downed
+  medikitTargetFriendlyUp: Friendly, standing
+  medikitTargetNeutralDown: Neutral, downed
+  medikitTargetNeutralUp: Neutral, standing
+  medikitTargetHostileDown: Hostile, downed
+  medikitTargetHostileUp: Hostile, standing
+  medikitTargetNone: No targets
   medikitTargetSelf: Use on self?
   medikitType: Medikit type
   meleeAnimation: Melee animation

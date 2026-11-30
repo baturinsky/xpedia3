@@ -1942,6 +1942,14 @@ export class Item extends Entry {
   stunRecovery?: number;
   /** Morale restored when this item is used as a painkiller */
   moraleRecovery?: number;
+  /** Heal uses contained in this medikit */
+  heal?: number;
+  /** Fatal wounds cured by each heal */
+  woundRecovery?: number;
+  /** Painkiller uses contained in this medikit */
+  painKiller?: number;
+  /** Target bitmask: 1/2 friendly down/up, 4/8 neutral down/up, 16/32 hostile down/up; 63 is the default */
+  medikitTargetMatrix?: number;
   heldBy?: Set<string>;
   dropoff = 2;
   damageTypes?: number[];

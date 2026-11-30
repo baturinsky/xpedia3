@@ -5,6 +5,7 @@ import { state, update } from "../state";
 import { SoundRef } from "./Audio";
 import { AlterList, Img, Nobr, SecondaryTable, SpecialBonus } from "./components";
 import MainTable, { type MainTableRenderer } from "./MainTable";
+import { medikitTargets } from "./medikitTargets";
 import { TagsRows } from "./TagsSubtable";
 import { Val } from "./Val";
 
@@ -48,8 +49,15 @@ const firstFields = [
   "isConsumable",
   "medikitTargetSelf",
   "medikitType",
+  "medikitTargetMatrix",
+  "heal",
+  "woundRecovery",
+  "healthRecovery",
   "stimulant",
+  "painKiller",
+  "moraleRecovery",
   "stunRecovery",
+  "energyRecovery",
   "costUnprime",
   "costThrow",
   "blastRadius",
@@ -59,8 +67,6 @@ const firstFields = [
   "compatibleWeapons",
   "liveAlien",
   "recover",
-  "energyRecovery",
-  "healthRecovery",
   "experienceTrainingMode",
   "prisonType",
   "powerRangeReduction",
@@ -341,6 +347,17 @@ const ItemComponent = ({ entry }: { entry: Item }) => {
     return <Val of={id ?? val} />;
   };
   special.prisonType = ({ val }) => <Val of={`prisonType${val}`} />;
+  special.medikitTargetMatrix = ({ val }) => {
+    const targets = medikitTargets(val);
+    // `0` allows nobody — say so in words rather than showing an empty
+    // list beside the row name
+    if (targets.length === 0) return <Val of="medikitTargetNone" />;
+    return (
+      <>
+        <Val of={targets} /> <small>({Number(val)})</small>
+      </>
+    );
+  };
   special.experienceTrainingMode = ({ val }) => {
     const id = `experienceTrainingMode${val}`;
     // The name already says what the number means, so the number is kept only
@@ -463,7 +480,6 @@ const ItemComponent = ({ entry }: { entry: Item }) => {
         </>
       );
 
-      
   // The "See details" button splits the fields in two, so the rows are built
   // here: the first block, the button, then the rest once it is expanded. The
   // procuring subtable is inserted before the first remaining subtable
@@ -484,7 +500,7 @@ const ItemComponent = ({ entry }: { entry: Item }) => {
     if (at === -1) firstPairs.push(["_procure", null]);
     else firstPairs.splice(at, 0, ["_procure", null]);
   }
-  
+
   const pairs: [string, unknown][] =
     hidden.length === 0
       ? firstPairs
