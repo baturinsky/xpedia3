@@ -1775,6 +1775,8 @@ export class Armor extends Entry {
   stats?: { [stat: string]: number };
   /** Whether the armor's wearer is immune to stun damage */
   painImmune?: boolean;
+  /** Whether the armor's wearer is immune to morale loss (`fearImmune`) */
+  fearImmune?: boolean;
   /** Per-turn recovery by stat, e.g. `recovery: { stun: { flatOne: 4 } }` */
   recovery?: { [stat: string]: BonusMap };
   /** Free-form pack tags (`ARMOR_ENERGY_SHIELD_CAPACITY` and the like) */
@@ -1938,6 +1940,8 @@ export class Item extends Entry {
   requiresBuy?: string[];
   commendations?: string[];
   stunRecovery?: number;
+  /** Morale restored when this item is used as a painkiller */
+  moraleRecovery?: number;
   heldBy?: Set<string>;
   dropoff = 2;
   damageTypes?: number[];

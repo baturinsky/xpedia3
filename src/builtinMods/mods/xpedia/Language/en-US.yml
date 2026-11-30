@@ -1688,6 +1688,26 @@ en-US:
     below the 0.25 default, shown with the multiplier applied to their damage.
   tip_stunRegenArmors: stunRegenArmors<br><br>Armors that regenerate stun each
     turn, shown with the recovery formula.
+  tip_moraleDamageItems: moraleDamageItems<br><br>Items whose ToMorale is above
+    the 0.0 default, shown with the morale multiplier applied to their damage.
+    High values make the victim likely to panic.
+  tip_fearImmuneArmors: fearImmuneArmors<br><br>Armors whose wearer is immune
+    to morale loss (`fearImmune`).
+  tip_moralePerTurnItems: moralePerTurnItems<br><br>Items that restore morale
+    each turn while carried, shown with the amount (`ITEM_MORALE_PER_TURN`).
+  tip_moraleRecoveryBonuses: moraleRecoveryBonuses<br><br>Soldier bonus
+    stages that regenerate morale each turn, shown with the recovery formula.
+  tip_moraleRecoveryItems: moraleRecoveryItems<br><br>Items that restore morale
+    when used as a painkiller, shown with the amount restored. Painkillers
+    also restore morale up to what the target lost in health.
+  tip_moraleReducedItems: moraleReducedItems<br><br>Items whose ToMorale is
+    below the 0.0 default, shown with the morale multiplier applied to their
+    damage, including weapons that restore morale on a hit.
+  tip_moraleRegenArmors: moraleRegenArmors<br><br>Armors that regenerate morale
+    each turn, shown with the recovery formula.
+  tip_moraleReturnedItems: moraleReturnedItems<br><br>Items that return a share
+    of damage dealt as morale, shown with the share
+    (`YTAG_DAMAGE_RETURNED_AS_MORALE`).
   tip_supportedInventorySections: supportedInventorySections<br><br>A list of inventory
     slots, where this item can be (manually) placed.
   tip_throwMultiplier: throwMultiplier<br><br>Formulae (sum of terms) defining the skills
@@ -2635,6 +2655,14 @@ en-US:
   stunRecoveryItems: Items removing stun
   stunReducedItems: Items dealing reduced stun
   stunRegenArmors: Armors regenerating stun
+  moraleDamageItems: Items dealing extra morale damage
+  fearImmuneArmors: Armors immune to morale loss
+  moralePerTurnItems: Items regenerating morale each turn
+  moraleRecoveryBonuses: Bonuses regenerating morale
+  moraleRecoveryItems: Items restoring morale
+  moraleReducedItems: Items dealing reduced morale damage
+  moraleRegenArmors: Armors regenerating morale
+  moraleReturnedItems: Items returning damage as morale
   throwMultiplier: Throwing accuracy multiplier
   transferTime: Hours to transfer
   tuAimed: Aimed shot TU cost, %

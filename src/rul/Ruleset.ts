@@ -1595,6 +1595,170 @@ export default class Ruleset {
       }
     }
 
+    // Morale: `stats.morale` is the morale summary page. It gathers
+    // everything that gives or takes morale: armor and soldier-bonus
+    // `recovery.morale` (restored each turn, with the panic roll that rides
+    // along — see `BattleUnit::prepareMorale`), `fearImmune` armors,
+    // painkiller items (`moraleRecovery`), weapons whose effective `ToMorale`
+    // differs from the 0.0 engine default (the panic weapons), and the
+    // per-turn / damage-returned-as script tags. Created unconditionally,
+    // so the stat page always exists to link to.
+    const morale = (): Entry => (this.stats.morale ??= new SimpleEntry({ id: "morale" }, "stats"));
+
+    const mBoost: [string, number][] = [];
+    const mReduced: [string, number][] = [];
+    const mRecovery: { [id: string]: string } = {};
+    const mPerTurn: { [id: string]: string } = {};
+    const mReturned: { [id: string]: string } = {};
+    for (const item of Object.values(this.items)) {
+      // A pack's own `damageTypes:` list may state a type's `ToMorale`, and
+      // an item's `damageAlter`/`meleeAlter` `ToMorale` overrides it; the
+      // engine default for every type is 0.
+      const explicit = item.damageAlter?.ToMorale ?? item.meleeAlter?.ToMorale;
+      const idx =
+        damageTypeIndex(item.damageAlter?.ResistType ?? item.meleeAlter?.ResistType) ??
+        damageTypeIndex(item.damageType ?? 3);
+      if (idx != null) {
+        const declared = (this.damageTypes[damageTypes[idx]] as DamageType | undefined)?.ToMorale;
+        const effective =
+          typeof explicit === "number" ? explicit : typeof declared === "number" ? declared : 0;
+        if (effective > 0) mBoost.push([item.uid, effective]);
+        else if (effective < 0) mReduced.push([item.uid, effective]);
+      }
+
+      if (typeof item.moraleRecovery === "number" && item.moraleRecovery !== 0) {
+        mRecovery[item.uid] = `${item.moraleRecovery}`;
+      }
+      const perTurn = item.tags?.ITEM_MORALE_PER_TURN;
+      if (typeof perTurn === "number") {
+        mPerTurn[item.uid] = `${perTurn > 0 ? "+" : ""}${perTurn}`;
+      }
+      const returned = item.tags?.YTAG_DAMAGE_RETURNED_AS_MORALE;
+      if (typeof returned === "number") {
+        mReturned[item.uid] = `${returned}%`;
+      }
+    }
+    if (mBoost.length) {
+      mBoost.sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+      morale().moraleDamageItems = Object.fromEntries(mBoost.map(([id, v]) => [id, pct(v)]));
+    }
+    if (mReduced.length) {
+      mReduced.sort((a, b) => a[1] - b[1] || a[0].localeCompare(b[0]));
+      morale().moraleReducedItems = Object.fromEntries(mReduced.map(([id, v]) => [id, pct(v)]));
+    }
+    if (Object.keys(mRecovery).length) morale().moraleRecoveryItems = mRecovery;
+    if (Object.keys(mPerTurn).length) morale().moralePerTurnItems = mPerTurn;
+    if (Object.keys(mReturned).length) morale().moraleReturnedItems = mReturned;
+
+    const mRegenArmors: { [id: string]: string } = {};
+    const mFearImmuneArmors: string[] = [];
+    for (const armor of Object.values(this.armors)) {
+      if (armor.fearImmune === true) mFearImmuneArmors.push(armor.uid);
+      const regen = armor.recovery?.morale;
+      if (regen != null) {
+        const text = flattenBonus(regen as { [stat: string]: number | number[] });
+        if (text) mRegenArmors[armor.uid] = text;
+      }
+    }
+    if (Object.keys(mRegenArmors).length) morale().moraleRegenArmors = mRegenArmors;
+    if (mFearImmuneArmors.length) morale().fearImmuneArmors = mFearImmuneArmors;
+
+    const mBonuses: { [id: string]: string } = {};
+    for (const bonus of Object.values(this.soldierBonuses)) {
+      const regen = (bonus.recovery as { [stat: string]: unknown } | undefined)?.morale;
+      if (regen != null) {
+        const text = flattenBonus(regen as { [stat: string]: number | number[] });
+        if (text) mBonuses[bonus.uid] = text;
+      }
+    }
+    if (Object.keys(mBonuses).length) morale().moraleRecoveryBonuses = mBonuses;
+
+    // Fold the engine's current-value scalings into the base-name page.
+    // `*Current` reads the unit's present value (morale 0-100, energy spent,
+    // stun level), `*Normalized` the same divided by its max, and the
+    // `damageBonus`/`accuracyMultiplier` backlinks (`weaponDamage`,
+    // `meleeAccuracy`) mint a thin stats page per spelling — Piratez ships
+    // morale-scaling weapons as `damageBonus: { moraleCurrent: -1.0 }`, which
+    // used to sit on their own `moraleCurrent` page beside the morale
+    // summary. The pool is one resource under two names, so the backlinks
+    // move to the base page, the folded id redirects there, and its article
+    // leaves the section list so browsing shows one page. A pack-authored
+    // article for the folded id is left alone.
+    const absorbStatScalings = (target: Entry | DamageType, sources: string[]) => {
+      for (const srcId of sources) {
+        const src = this.stats[srcId];
+        if (src == null || src === (target as unknown)) continue;
+        const article = this.articles[srcId];
+        if (article != null && this.articlesOrder.includes(article)) continue;
+        for (const key of Object.keys(src)) {
+          if (key === "id" || key === "uid" || key === "collection") continue;
+          const value = (src as unknown as { [k: string]: unknown })[key];
+          const current = (target as unknown as { [k: string]: unknown })[key];
+          if (Array.isArray(value)) {
+            (target as unknown as { [k: string]: unknown })[key] = [
+              ...new Set([...(Array.isArray(current) ? current : []), ...value]),
+            ];
+          } else if (value != null && typeof value === "object") {
+            (target as unknown as { [k: string]: unknown })[key] = {
+              ...(current != null && typeof current === "object" ? current : {}),
+              ...(value as object),
+            };
+          } else if (current == null) {
+            (target as unknown as { [k: string]: unknown })[key] = value;
+          }
+        }
+        this.redirect[srcId] = target.uid;
+        if (article != null) {
+          for (const s of article.sections) s._articles = s._articles.filter((a) => a !== article);
+          article.sections = [];
+          delete this.articles[srcId];
+        }
+        delete this.stats[srcId];
+      }
+    };
+
+    absorbStatScalings(morale(), ["moraleCurrent", "moraleNormalized"]);
+    // The remaining current-value families fold into their base stat the
+    // same way: a pack may scale with a present value (`tuCurrent`,
+    // `healthCurrent`, `manaCurrent`) without ever writing the base name.
+    for (const targetId of ["tu", "health", "mana"]) {
+      const sources = [`${targetId}Current`, `${targetId}Normalized`];
+      if (this.stats[targetId] != null) {
+        absorbStatScalings(this.stats[targetId], sources);
+      } else if (sources.some((s) => this.stats[s] != null)) {
+        const target = new SimpleEntry({ id: targetId }, "stats");
+        this.stats[targetId] = target;
+        absorbStatScalings(target, sources);
+      }
+    }
+    if (this.stats.stamina != null) {
+      absorbStatScalings(this.stats.stamina, ["energyCurrent", "energyNormalized"]);
+    } else if (this.stats.energyCurrent != null || this.stats.energyNormalized != null) {
+      // A pack can scale with current energy without ever naming `stamina`;
+      // the page to fold into is then created so the weapons have a home.
+      const stamina = new SimpleEntry({ id: "stamina" }, "stats");
+      this.stats.stamina = stamina;
+      absorbStatScalings(stamina, ["energyCurrent", "energyNormalized"]);
+    }
+    const stunEntry = this.damageTypes.STR_DAMAGE_STUN;
+    if (stunEntry != null) {
+      absorbStatScalings(stunEntry as unknown as Entry, ["stunCurrent", "stunNormalized"]);
+    }
+
+    // Stat-name links: `stun` lands on the stun damage page (`STR_DAMAGE_STUN`)
+    // and `energy` on the stamina page (`stamina`, the same stat under its
+    // ruleset name), so the armor/bonus recovery rows link somewhere useful
+    // instead of nowhere. `rul.article` falls back to the plain id when the
+    // target does not exist, so these are only set when it does.
+    if (this.articles["STR_DAMAGE_STUN"]) {
+      this.redirect["stun"] = "STR_DAMAGE_STUN";
+      if (!this.articles["STR_STUN"]) this.redirect["STR_STUN"] = "STR_DAMAGE_STUN";
+    }
+    if (this.articles["stamina"]) {
+      this.redirect["energy"] = "stamina";
+      if (!this.articles["STR_ENERGY"]) this.redirect["STR_ENERGY"] = "stamina";
+    }
+
     crosslink(this.commendations, "damageTypes", this.damageTypes, "commendations");
 
     // An enviro effect deals its conditions' damage through the weapon or ammo
