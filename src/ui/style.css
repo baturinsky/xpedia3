@@ -2683,6 +2683,18 @@ tr.highlight td {
 
 .export-button {
   margin: 1rem auto 0 auto;
+  font-size: 1.4em;
+  font-weight: bold;
+  padding: 0.4em 0.9em;
+  border-color: var(--link);
+  border-width: 0.15rem;
+}
+
+.download-button {
+  margin: 1rem auto 0 auto;
+  display: block;
+  border-color: var(--border-faded);
+  opacity: 0.85;
 }
 
 /* ---- World map ----
@@ -3990,4 +4002,9 @@ tr.trajectory-plan-leg td {
     font-size: 150%;
     line-height: 1;
   }
+}
+
+table.main-table .difficulty-explanation td {
+  opacity: 0.75;
+  font-size: 0.9em;
 }

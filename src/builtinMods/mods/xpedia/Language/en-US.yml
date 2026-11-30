@@ -893,6 +893,46 @@ en-US:
   STR_LONG_RANGE_DETECTION: "Long Range Detection"
   STR_STORES_UC: "STORES"
   STR_DIFFICULTY_LEVEL: "Difficulty Level"
+  DIFFICULTIES: DIFFICULTIES
+  Difficulty: Difficulty
+  STR_1_BEGINNER: Beginner
+  STR_2_EXPERIENCED: Experienced
+  STR_3_VETERAN: Veteran
+  STR_4_GENIUS: Genius
+  STR_5_SUPERHUMAN: Superhuman
+  difficultyCoefficient: Difficulty coefficient
+  explain_difficultyCoefficient: "General scaler for the game's hard-coded difficulty formulas: monthly rating threshold, UFO break-off and firing rates, retaliation odds, aliens facing the craft, and AI aggression. Higher is harder; negative is easier than the vanilla baseline."
+  aimAndArmorMultipliers: Aim and armor multipliers
+  explain_aimAndArmorMultipliers: "Both alien firing skill and armor are multiplied by this: 1.0 is normal, below 1.0 aliens shoot worse and soak less damage."
+  aimMultipliers: Aim multipliers
+  explain_aimMultipliers: "Alien firing skill only, multiplied by this: 1.0 is normal."
+  armorMultipliers: Armor multipliers
+  explain_armorMultipliers: "Alien armor only, multiplied by this: 1.0 is normal."
+  armorMultipliersAbs: Armor multipliers (absolute)
+  explain_armorMultipliersAbs: "Flat bonus to alien armor: added to the multiplied armor, not a multiplier."
+  sellPriceCoefficient: Sell price coefficient
+  explain_sellPriceCoefficient: "Percent of the normal sell price the game pays you: 100 is normal, above 100 (easier levels) pays more."
+  buyPriceCoefficient: Buy price coefficient
+  explain_buyPriceCoefficient: "Percent of the normal buy price you pay: 100 is normal, above 100 costs more on harder levels."
+  difficultyBasedRetaliationDelay: Retaliation trigger delay
+  explain_difficultyBasedRetaliationDelay: "Months of game time before retaliation missions can trigger at all."
+  monthlyRatingThresholds: Monthly rating thresholds
+  explain_monthlyRatingThresholds: "Replaces the monthly rating threshold per difficulty (default: defeatScore + 100 × difficultyCoefficient)."
+  ufoFiringRateCoefficients: UFO firing rate coefficients
+  explain_ufoFiringRateCoefficients: "Replaces the UFO firing countdown scaling per difficulty (default: weaponReload − 2 × difficultyCoefficient)."
+  ufoEscapeCountdownCoefficients: UFO escape countdown coefficients
+  explain_ufoEscapeCountdownCoefficients: "Replaces the UFO escape countdown scaling per difficulty (default: breakOffTime + rand − 30 × difficultyCoefficient)."
+  retaliationTriggerOdds: Retaliation trigger odds
+  explain_retaliationTriggerOdds: "Replaces the retaliation trigger odds per difficulty (default: 100 − (4 × (24 − difficultyCoefficient) − aggression))."
+  retaliationBaseRegionOdds: Retaliation region odds
+  explain_retaliationBaseRegionOdds: "Replaces the region odds for where retaliation strikes per difficulty (default: 50 − 6 × difficultyCoefficient)."
+  aliensFacingCraftOdds: Aliens facing craft odds
+  explain_aliensFacingCraftOdds: "Replaces the chance aliens start out facing the craft per difficulty (default: 20 × difficultyCoefficient)."
+  explain_difficultyOverride: "Replaces a hard-coded difficulty formula per difficulty with its own values."
+  startingDifficulty: Starting difficulty
+  Entry: Entry
+  eventScripts: Event scripts
+  missionScripts: Mission scripts
   STR_INTERCEPT: "INTERCEPT"
   STR_BASES: "BASES"
   STR_GRAPHS: "GRAPHS"
@@ -1181,7 +1221,7 @@ en-US:
   tip_spacecraft: spacecraft<br><br>Can this craft go to Cydonia?
   tip_speedMax: speedMax<br><br>Maximum speed in nautical miles.<br><br>Player's crafts
     travel at max speed when flying and half speed when patrolling.
-  tip_sprite: sprite<br><br>Sprite ID in the sheet named by the ruleset. Crafts read BASEBITS.PCK (with INTICON.PCK offsets sprite+0 and sprite+11), craft weapons read BASEBITS.PCK (sprite+48) and INTICON.PCK (sprite+5), and UFOs read INTERWIN.DAT. Prefer modSprite for UFOs.
+  tip_sprite: "sprite<br><br>Picture shown for this craft, craft weapon or UFO, in the dogfight view and in the Pedia."
   tip_undetectable: undetectable<br><br>Can this object be detected by enemy bases and
     enemy hunter-killers?
   tip_vehicles: vehicles<br><br>Number of vehicles this craft can carry. In OXCE this also covers 2x2 soldiers; -1 meant unlimited before v7.10.
@@ -1207,17 +1247,15 @@ en-US:
     shot in Full Broadside Mode.
   tip_shieldDamageModifier: shieldDamageModifier<br><br>Defines the percent of power
     that a weapon does to shields.
-  tip_sound: sound<br><br>Sound ID from GEO.CAT played when this weapon fires.
+  tip_sound: "sound<br><br>Sound played when this weapon fires."
   tip_weaponType: weaponType<br><br>Used to limit certain weapons/accessories to certain
     craft weapon slots.
-  tip_alertSound: alertSound<br><br>Sound played when this vessel is detected, from
-    GEO.CAT.
+  tip_alertSound: "alertSound<br><br>Sound played when this vessel is detected."
   tip_breakOffTime: breakOffTime<br><br>Minimum amount of time for the vessel to be
     able to break off of a dogfight.
   tip_craftCustomDeploy: craftCustomDeploy<br><br>Overrides the deployment data used
     during the Battlescape generation, when the vessel crashes or lands.
-  tip_huntAlertSound: huntAlertSound<br><br>Sound played when this type of vessel starts
-    hunting player's craft, from GEO.CAT.
+  tip_huntAlertSound: "huntAlertSound<br><br>Sound played when this vessel starts hunting your craft."
   tip_huntBehavior: "huntBehavior<br><br>Algorithm to use when considering retreating
     from the dogfight: <ul><li> 0 = flee when losing;</li> <li> 1 = never flee, never
     crash (is destroyed instead of crashing);</li> <li> 2 = random preference (0 or
@@ -1227,12 +1265,9 @@ en-US:
     <li> 2 = random preference (0 or 1) determined at spawn.</li></ul>"
   tip_hunterKillerPercentage: hunterKillerPercentage<br><br>The chance (0-100%) to become
     a hunter-killer vessel upon spawning.
-  tip_marker: marker<br><br>Sprite ID from GlobeMarkers spritesheet, used for drawing
-    flying craft icon on the globe.
-  tip_markerCrash: markerCrash<br><br>Sprite ID from GlobeMarkers spritesheet, used
-    for drawing crashed craft icon on the globe.
-  tip_markerLand: markerLand<br><br>Sprite ID from GlobeMarkers spritesheet, used for
-    drawing landed craft icon on the globe.
+  tip_marker: "marker<br><br>Icon shown for this craft while it is flying."
+  tip_markerCrash: "markerCrash<br><br>Icon shown for this craft after it has crashed."
+  tip_markerLand: "markerLand<br><br>Icon shown for this craft after it has landed."
   tip_missilePower: missilePower<br><br>Only relevant for retaliation vessels. If not
     shot down during the Hideout defense, it will destroy some buildings or even the
     whole Hideout (without ground mission!). <ul><li> -1 = destroy everything;</li>
@@ -1296,17 +1331,7 @@ en-US:
   tip_deathFrames: deathFrames<br><br>Number of 'death frames' = sprites in the death
     animation sequence.
   tip_drawBubbles: drawBubbles<br><br>True for units that breathe underwater.
-  tip_drawingRoutine: "drawingRoutine<br><br>Drawing routine used to put together the
-    body parts in the unit's spriteSheet: <ul><li> 0 = Soldier, Sectoid;</li> <li>
-    1 = Floater;</li> <li> 2 = HWP;</li> <li> 3 = Cyberdisk;</li> <li> 4 = Civilian,
-    Ethereal;</li> <li> 5 = Sectopod, Reaper;</li> <li> 6 = Snakeman;</li> <li> 7 =
-    Chryssalid;</li> <li> 8 = Silacoid;</li> <li> 9 = Celatid;</li> <li> 10 = Muton;</li>
-    <li> 11 = Submersible Weapons Systems;</li> <li> 12 = Hallucinoid;</li> <li> 13
-    = Aquanauts;</li> <li> 14 = Calcinite, Deep One, Gillman, Lobster Man, Tasoth;</li>
-    <li> 15 = Aquatoid;</li> <li> 16 = Bio-Drone;</li> <li> 17 = TFTD Civilians type
-    A and Zombie_(TFTD);</li> <li> 18 = TFTD Civilians type B;</li> <li> 19 = Tentaculat;</li>
-    <li> 20 = Triscene;</li> <li> 21 = Xarquid;</li> <li> 22 = Inverted Cyberdisc (propulsion
-    animation on top).</li></ul>"
+  tip_drawingRoutine: "drawingRoutine<br><br>How this unit is put together from its body parts: <ul><li> 0 = Soldier, Sectoid;</li> <li> 1 = Floater;</li> <li> 2 = HWP;</li> <li> 3 = Cyberdisk;</li> <li> 4 = Civilian, Ethereal;</li> <li> 5 = Sectopod, Reaper;</li> <li> 6 = Snakeman;</li> <li> 7 = Chryssalid;</li> <li> 8 = Silacoid;</li> <li> 9 = Celatid;</li> <li> 10 = Muton;</li> <li> 11 = Submersible Weapons Systems;</li> <li> 12 = Hallucinoid;</li> <li> 13 = Aquanauts;</li> <li> 14 = Calcinite, Deep One, Gillman, Lobster Man, Tasoth;</li> <li> 15 = Aquatoid;</li> <li> 16 = Bio-Drone;</li> <li> 17 = TFTD Civilians type A and Zombie_(TFTD);</li> <li> 18 = TFTD Civilians type B;</li> <li> 19 = Tentaculat;</li> <li> 20 = Triscene;</li> <li> 21 = Xarquid;</li> <li> 22 = Inverted Cyberdisc (propulsion animation on top).</li></ul>"
   tip_fearImmune: fearImmune<br><br>Is this unit immune to morale loss (and psiVision)?
   tip_forcedTorso: forcedTorso<br><br>Soldier sprites have female and male torsos. Some
     armors reuse these sprites for flying/non flying torso without difference between
@@ -1316,13 +1341,13 @@ en-US:
     value defining how much smoke is ignored.
   tip_ignoresMeleeThreat: ignoresMeleeThreat<br><br>Is this unit immune to CQC (close
     quarters combat)?
-  tip_loftempsSet: loftempsSet<br><br>List of LOFTEMPS IDs used to represent a unit wearing this armor in 3D voxel space (1 entry for a 1x1 unit, 4 for a 2x2 unit). Because of a bug in the unit voxel logic, only [92, 89, 90, 91] is handled correctly for 2x2 units.
+  tip_loftempsSet: "loftempsSet<br><br>How this unit takes up space on the Battlescape, shown in 3D: one square for a 1x1 unit, four for a 2x2 unit."
   tip_meleeDodge: meleeDodge<br><br>Formulae (sum of terms) for melee dodge chance.
   tip_meleeDodgeBackPenalty: meleeDodgeBackPenalty<br><br>Defines the penalty to unit's
     melee dodge ability (see meleeDodge) when attacked from behind. Defined as percentage,
     e.g. 0.7 = 70%.<br><br>The full penalty applies from behind, from sides the penalty
     is adjusted accordingly. There is no penalty for frontal assault.
-  tip_moveSound: moveSound<br><br>Sound ID from BATTLE.CAT played when this unit moves.
+  tip_moveSound: moveSound<br><br>Sound played when this unit moves.
   tip_movementType: "movementType<br><br>Type of movement provided by this armor: <ul><li>
     0 = Walking;</li> <li> 1 = Flying;</li> <li> 2 = Sliding (no walking animation);</li>
     <li> 3 = Floating (fly underwater, walk on the surface);</li> <li> 4 = Sinking (walk
@@ -1337,8 +1362,7 @@ en-US:
     enemies that are fearImmune.
   tip_specialWeapon: specialWeapon<br><br>Built-in weapon that does not block the inventory.
     Instead it is accessed via a special icon.
-  tip_spriteSheet: spriteSheet<br><br>Sprite sheet used to draw a unit wearing this
-    armor.
+  tip_spriteSheet: "spriteSheet<br><br>Pictures used to draw a unit wearing this armor."
   tip_storeItem: storeItem<br><br>The item that represents this armor in hideout stores
     for equipping.
   tip_turnBeforeFirstStep: turnBeforeFirstStep<br><br>If enabled, the cost of turning
@@ -1451,18 +1475,13 @@ en-US:
     <li> 3 = Melee;</li> <li> 4 = Grenade;</li> <li> 5 = Proximity Grenade;</li> <li>
     6 = Medi-Kit;</li> <li> 7 = Motion Scanner;</li> <li> 8 = Mind Probe;</li> <li>
     9 = Psi-Amp;</li> <li> 10 = Electro-flare;</li> <li> 11 = Corpse.</li></ul>
-  tip_bigSprite: bigSprite<br><br>Sprite ID from BIGOBS.PCK used to draw this item in
-    a unit's inventory and Bootypedia.
+  tip_bigSprite: "bigSprite<br><br>Picture shown for this item in a unit's inventory and in the Pedia."
   tip_blastRadius: "blastRadius<br><br>Blast radius of an explosion: -1 = calculated automatically from power and damage type, 0 = no explosion, 1 and above = fixed radius in tiles. Deprecated in OXCE in favour of damageAlter.FixRadius."
   tip_blockBothHands: blockBothHands<br><br>Does this weapon block both hands? If true,
     you cannot use this weapon while holding anything in the offhand.
   tip_bulletSpeed: bulletSpeed<br><br>How much faster (or slower, if you use a negative
     number) is a projectile fired from this weapon compared to the average.
-  tip_bulletSprite: bulletSprite<br><br>Sprite ID used to draw this weapon's projectile
-    on the Battlescape. <ul><li> 0 = Rocket Launcher;</li> <li> 1 = Pistol;</li> <li>
-    2 = Rifle;</li> <li> 3 = Auto Cannon;</li> <li> 4 = Heavy Cannon;</li> <li> 5 =
-    Laser Pistol;</li> <li> 6 = Laser Rifle;</li> <li> 7 = Heavy Laser;</li> <li> 8
-    = Plasma;</li> <li> 9 = Small Launcher;</li> <li> 10 = Blaster Launcher.</li></ul>
+  tip_bulletSprite: "bulletSprite<br><br>Picture shown for this weapon's projectile on the Battlescape. <ul><li> 0 = Rocket Launcher;</li> <li> 1 = Pistol;</li> <li> 2 = Rifle;</li> <li> 3 = Auto Cannon;</li> <li> 4 = Heavy Cannon;</li> <li> 5 = Laser Pistol;</li> <li> 6 = Laser Rifle;</li> <li> 7 = Heavy Laser;</li> <li> 8 = Plasma;</li> <li> 9 = Small Launcher;</li> <li> 10 = Blaster Launcher.</li></ul>"
   tip_categories: categories<br><br>A list of categories this item belongs to.
   tip_clipSize: clipSize<br><br>The amount of ammo stored in each weapon clip. If -1
     is specified, this weapon has infinite ammo.
@@ -1507,11 +1526,8 @@ en-US:
   tip_experienceTrainingMode: experienceTrainingMode<br><br>Defines which skill(s) should
     improve when the soldiers gain experience by hitting enemy units (or healing fatal
     wounds of any units).
-  tip_explosionHitSound: explosionHitSound<br><br>Sound ID from BATTLE.CAT played when
-    explosion happens. Can be a list with multiple options. If not specified, default
-    explosion sound is used.
-  tip_fireSound: fireSound<br><br>Sound ID from BATTLE.CAT played when this weapon fires.
-    In OXCE, can be a list with multiple options.
+  tip_explosionHitSound: "explosionHitSound<br><br>Sound played when an explosion happens. The default explosion sound plays if none is set."
+  tip_fireSound: "fireSound<br><br>Sound played when this weapon fires."
   tip_fixedWeapon: fixedWeapon<br><br>Is this weapon fixed (cannot be dropped from the
     Inventory)? (it's part of a unit, e.g. tanks and terrorist units)
   tip_fixedWeaponShow: fixedWeaponShow<br><br>Should the fixed weapon be drawn on the
@@ -1523,34 +1539,30 @@ en-US:
     is flat or in percentage. "
   tip_flatRate: flatRate<br><br>If true, then TU costs for this weapon are a flat rate
     (instead of a percentage of unit TUs).
-  tip_floorSprite: floorSprite<br><br>Sprite ID from FLOOROB.PCK used to draw this item
-    on the floor of a Battlescape tile.
+  tip_floorSprite: "floorSprite<br><br>Picture shown for this item on the floor of a Battlescape square."
   tip_fuseType: fuseType<br><br>Defines how item priming works. <ul><li> -3 = no priming.
     Flares always glow if defaultBehavior is true;</li> <li> -2 = can be primed (without
     timer). Proxies work normally. Grenades explode instantly after throwing. Flares
     glow only after priming;</li> <li> -1 = can be primed (for manually specified amount
     of turns). Grenades explode after set time. Proxies and flares disappear after set
     time;</li> <li> 0-63 = Can be primed (for fixed amount of turns).</li></ul>
-  tip_handSprite: handSprite<br><br>Sprite ID from HANDOB.PCK used to draw this item
-    on a soldier's hand in the Battlescape.
+  tip_handSprite: "handSprite<br><br>Picture shown for this item in a soldier's hand on the Battlescape."
   tip_heal: heal<br><br>Amount of heals contained in a Medi-Kit.
   tip_healthRecovery: healthRecovery<br><br>Amount of Health recovered by each heal
     of a Medi-Kit.
   tip_hiddenOnMinimap: hiddenOnMinimap<br><br>Is the item visible on the minimap?
-  tip_hitAnimation: "hitAnimation<br><br>Sprite ID from SMOKE.PCK used to draw the weapon's hit explosion. Do not set it for melee or psi weapons, which use meleeAnimation and HIT.PCK instead; explosion-style weapons (smoke, incendiary, stun, high explosive) use X1.PCK and should leave it at 0."
+  tip_hitAnimation: "hitAnimation<br><br>Picture shown for this weapon's hit explosion. Melee and psi weapons use meleeAnimation instead; explosion-style weapons (smoke, incendiary, stun, high explosive) leave it unset."
   tip_hitAnimFrames: "hitAnimFrames<br><br>Allows overriding number of frames for hitAnimation.
     Defaults are: <ul><li> bullet impact animations = 10 frames;</li> <li> melee/psi
     animations = 4 frames;</li> <li> explosion animations = 8 frames.</li></ul>"
-  tip_hitMissSound: hitMissSound<br><br>Sound ID from BATTLE.CAT played when this weapon
-    misses a Psi attack (Use/Panic/MindControl). Can be a list with multiple options.
-  tip_hitSound: hitSound<br><br>Sound ID from BATTLE.CAT played when this weapon hits
-    a target. In OXCE, can be a list with multiple options.
+  tip_hitMissSound: "hitMissSound<br><br>Sound played when this weapon misses a Psi attack (Use/Panic/MindControl)."
+  tip_hitSound: "hitSound<br><br>Sound played when this weapon hits a target."
   tip_ignoreInBaseDefense: ignoreInBaseDefense<br><br>Items marked with this flag will
     not appear in the Base Defense mission.
   tip_ignoreInCraftEquip: ignoreInCraftEquip<br><br>Items marked with this flag will
     not appear in Craft Inventory Equipment screen.
-  tip_invHeight: invHeight<br><br>Item height in a unit's inventory (in grid units).
-  tip_invWidth: invWidth<br><br>Item width in a unit's inventory (in grid units).
+  tip_invHeight: "invHeight<br><br>Height of this item in the unit's inventory grid."
+  tip_invWidth: "invWidth<br><br>Width of this item in the unit's inventory grid."
   tip_isConsumable: isConsumable<br><br>Will this medikit be automatically refilled
     at the base (false)? Or will it disappear after the mission, if used at least once
     (true)?
@@ -1582,19 +1594,16 @@ en-US:
     <li> 1 = Heal only</li>
     <li> 2 = Stimulant only</li>
     <li> 3 = Painkiller only</li></ul>
-  tip_meleeAnimation: meleeAnimation<br><br>Sprite ID from HIT.PCK played when this
-    weapon hits a target with melee.
+  tip_meleeAnimation: "meleeAnimation<br><br>Picture shown when this weapon hits a target with melee."
   tip_meleeBonus: meleeBonus<br><br>Formulae for additional weapon melee power bonus
     (not damage bonus!). Defined as a sum of polynomials of up to third degree with
     various unit stats as parameters. Applies to secondary melee attacks.
-  tip_meleeHitSound: meleeHitSound<br><br>Sound ID from BATTLE.CAT played when this
-    weapon hits a target with melee. In OXCE, can be a list with multiple options.
+  tip_meleeHitSound: "meleeHitSound<br><br>Sound played when this weapon hits a target with melee."
   tip_meleeMultiplier: meleeMultiplier<br><br>Formulae (sum of terms) defining the skills
     (i.e. various units stats) affecting the unit's accuracy when using this item for
     primary and secondary melee attacks.
   tip_meleePower: meleePower<br><br>Stun damage this weapon does with a secondary melee attack. This only applies to firearms; normal melee weapons use power and damageType instead.
-  tip_meleeSound: meleeSound<br><br>Sound ID from BATTLE.CAT played when this weapon
-    attacks a target with melee. In OXCE, can be a list with multiple options.
+  tip_meleeSound: "meleeSound<br><br>Sound played when this weapon attacks a target with melee."
   tip_meleeType: meleeType<br><br>Default damage type for secondary melee attack.
   tip_minRange: minRange<br><br>Range-based dropoff will work in reverse for ranges
     below this.
@@ -1632,9 +1641,7 @@ en-US:
   tip_recover: recover<br><br>Is this item recoverable? (gets transported to the hideout
     on mission success).
   tip_recoveryPoints: recoveryPoints<br><br>Score gained for recovering this alien artifact after a mission.
-  tip_reloadSound: reloadSound<br><br>Sound ID from BATTLE.CAT played when this weapon
-    is reloaded. Can be a list with multiple options. If not specified, default reload
-    sound is used.
+  tip_reloadSound: "reloadSound<br><br>Sound played when this weapon is reloaded. The default reload sound plays if none is set."
   tip_requiresBuy: requiresBuy<br><br>A list of research topics required to be able
     to buy this item. You can use the item even if the requirements are not met... you
     just can't buy it.
@@ -1648,18 +1655,17 @@ en-US:
   tip_shotgunSpread: shotgunSpread<br><br>Defined on an ammunition type, this is approximatley
     the percent of pellets after the first that will hit the same tile/target as the
     first.
-  tip_size: "size<br><br><ul><li>Item: space occupied in Stores.</li><li>Craft: unused; see maxItems.</li><li>Armor: size of the unit in battlescape grid units; 1 = 1x1, 2 = 2x2.</li><li>Facility: side of the square the facility occupies in base grid units.</li></ul>"
+  tip_size: "size<br><br><ul><li>Item: space occupied in Stores.</li><li>Craft: unused; see maxItems.</li><li>Armor: squares this unit takes up on the Battlescape; 1 = one square, 2 = two squares wide.</li><li>Facility: how many squares this building is wide.</li></ul>"
   tip_size__items: "size<br><br>Space this item occupies in Stores."
-  tip_size__armors: "size<br><br>Size of the unit in battlescape grid units; 1 = 1x1, 2 = 2x2."
-  tip_size__facilities: "size<br><br>Side of the square this facility occupies in base grid units."
+  tip_size__armors: "size<br><br>Squares this unit takes up on the Battlescape; 1 = one square, 2 = two squares wide."
+  tip_size__facilities: "size<br><br>How many squares this building is wide."
   tip_size__mapScriptCommand: "size<br><br>The size of the area this map script command applies to."
   tip_snapRange: snapRange<br><br>Maximum effective range with snap shot before which
     range-based dropoff occurs.
   tip_spawnUnitFaction: spawnUnitFaction <ul><li> -1 = same faction as item user;</li>
     <li> 0 = yellow team (player);</li> <li> 1 = blue team (enemy);</li> <li> 2 = red
     team (civilians).</li></ul>
-  tip_specialIconSprite: specialIconSprite<br><br>Sprite ID from SPICONS.DAT used to
-    draw this item when used as specialWeapon (in Armor definition).
+  tip_specialIconSprite: "specialIconSprite<br><br>Picture shown for this item when used as a special weapon of an armor."
   tip_specialType: specialType<br><br>MCD value in map files to which this item corresponds
     for mission recovery.
   tip_specialUseEmptyHand: specialUseEmptyHand<br><br>Whether this specialWeapon is
@@ -1670,8 +1676,18 @@ en-US:
     CTRL+SHIFT and point the rest of targets.
   tip_stimulant: stimulant<br><br>Amount of stimulants contained in a Medi-Kit.
   tip_strengthApplied: "strengthApplied<br><br>Add the attacking unit's strength to this weapon's damage."
+  tip_stunBoostItems: stunBoostItems<br><br>Items whose stun multiplier is above the
+    0.25 default, shown with the multiplier applied to their damage.
+  tip_stunImmuneArmors: stunImmuneArmors<br><br>Armors whose wearer is immune to
+    stun damage (`painImmune`).
   tip_stunRecovery: stunRecovery<br><br>Amount of Stun removed by each stimulant of
     a Medi-Kit.
+  tip_stunRecoveryItems: stunRecoveryItems<br><br>Items that remove stun with each
+    use, shown with the amount removed.
+  tip_stunReducedItems: stunReducedItems<br><br>Items whose stun multiplier is
+    below the 0.25 default, shown with the multiplier applied to their damage.
+  tip_stunRegenArmors: stunRegenArmors<br><br>Armors that regenerate stun each
+    turn, shown with the recovery formula.
   tip_supportedInventorySections: supportedInventorySections<br><br>A list of inventory
     slots, where this item can be (manually) placed.
   tip_throwMultiplier: throwMultiplier<br><br>Formulae (sum of terms) defining the skills
@@ -1687,9 +1703,7 @@ en-US:
     costs.
   tip_tuMelee: tuMelee<br><br>The percentage (0-100%) of Time Units (from the unit's
     total) required to do a melee attack.
-  tip_turretType: "turretType<br><br>Sprite ID from TANKS.PCK of the turret to assign
-    to this tank: <ul><li> 0 = Tank/Cannon</li> <li> 1 = Tank/Rocket Launcher</li> <li>
-    2 = Tank/Laser Cannon</li> <li> 3 = Hovertank/Plasma</li> <li> 4 = Hovertank/Launcher</li></ul>"
+  tip_turretType: "turretType<br><br>Turret fitted to this tank: <ul><li> 0 = Tank/Cannon</li> <li> 1 = Tank/Rocket Launcher</li> <li> 2 = Tank/Laser Cannon</li> <li> 3 = Hovertank/Plasma</li> <li> 4 = Hovertank/Launcher</li></ul>"
   tip_tuSnap: tuSnap<br><br>The percentage (0-100%) of Time Units (from the unit's total)
     required to fire a snap shot.
   tip_tuUse: tuUse<br><br>Amount of Time Units required to use this item (for non-offensive
@@ -1698,17 +1712,12 @@ en-US:
     hands occupied.
   tip_unprimeActionName: unprimeActionName<br><br>Name of the un-prime action in the
     action menu.
-  tip_vaporColor: vaporColor<br><br>The color offset to use for the vapor trail.
-  tip_ColorSurface: ColorSurface<br><br>The color offset to use for the vapor trail
-    (for surface deployments, i.e. non-underwater).
-  tip_vaporDensity: vaporDensity<br><br>The vapor cloud density (number of particles)
-    for the vapor trail.
-  tip_vaporDensitySurface: vaporDensitySurface<br><br>The vapor cloud density (number
-    of particles) for the vapor trail (for surface deployments, i.e. non-underwater).
-  tip_vaporProbability: vaporProbability<br><br>The vapor cloud probability (0-100%)
-    for the vapor trail.
-  tip_vaporProbabilitySurface: vaporProbabilitySurface<br><br>The vapor cloud probability
-    (0-100%) for the vapor trail (for surface deployments, i.e. non-underwater).
+  tip_vaporColor: "vaporColor<br><br>Colour of the vapor trail."
+  tip_ColorSurface: "ColorSurface<br><br>Colour of the vapor trail for surface (not underwater) deployments."
+  tip_vaporDensity: "vaporDensity<br><br>How thick the vapor trail is (how many particles)."
+  tip_vaporDensitySurface: "vaporDensitySurface<br><br>How thick the vapor trail is for surface (not underwater) deployments."
+  tip_vaporProbability: "vaporProbability<br><br>How likely the vapor trail appears, as a chance (0-100)."
+  tip_vaporProbabilitySurface: "vaporProbabilitySurface<br><br>How likely the vapor trail appears for surface (not underwater) deployments, as a chance (0-100)."
   tip_waypoints: waypoints<br><br>Number of waypoints the weapon may use (for example the Blaster Launcher). -1 means unlimited.
   tip_weight: weight<br><br>Weight occupied by this item in a soldier's inventory. The
     abstract value needed to adjust the game balance.
@@ -1772,11 +1781,8 @@ en-US:
   tip_sickBayRelativeBonus: sickBayRelativeBonus<br><br>How much additional HP is healed
     per day. Without such facilities = 1 HP per day. If relative bonus = 13 --> 1 HP
     + 13% of unit's max HP per day.
-  tip_spriteFacility: spriteFacility<br><br>Sprite ID from BASEBITS.PCK used to draw
-    the facility's contents in the Basescape and UFOpaedia. Drawn on top of spriteShape.
-    Not required for buildings size 2 or larger.
-  tip_spriteShape: spriteShape<br><br>Sprite ID from BASEBITS.PCK used to draw the facility's
-    outer shape in the Basescape and UFOpaedia.
+  tip_spriteFacility: "spriteFacility<br><br>Picture shown for the contents of this facility on the base screens and in the Pedia. Drawn on top of the outer shape. Not needed for buildings two squares wide or more."
+  tip_spriteShape: "spriteShape<br><br>Picture shown for the outer shape of this facility on the base screens and in the Pedia."
   tip_storage: storage<br><br>Amount of storage space (for items) this facility provides.
   tip_storageTiles: storageTiles<br><br>A list of tile positions where to place items
     in this facility's storage.
@@ -1807,9 +1813,8 @@ en-US:
   tip_aggression: aggression<br><br>The higher the value, the more ruthless the unit,
     the more likely to make a frontal/melee assault. Less aggressive units tend to set
     up ambushes.
-  tip_aggroSound: aggroSound<br><br>Sound ID from BATTLE.CAT played when this unit aggros.
-  tip_berserkSound: berserkSound<br><br>Sound ID from BATTLE.CAT played when this unit
-    berserks. A list of sound IDs can be used too.
+  tip_aggroSound: aggroSound<br><br>Sound played when this unit aggros.
+  tip_berserkSound: "berserkSound<br><br>Sound played when this unit berserks."
   tip_builtInWeaponSets: builtInWeaponSets<br><br>A set of lists of weapons this unit
     can come pre-equipped with.
   tip_canSurrender: canSurrender<br><br>Surrendered enemies will be taken to your hideout
@@ -1819,9 +1824,9 @@ en-US:
   tip_civilianRecoveryType:
     civilianRecoveryType<br><br>Gets the type of staff (soldier/engineer/scientists)
     or type of item to be recovered when a civilian is saved.
-  tip_deathSound: deathSound<br><br>Sound ID from BATTLE.CAT played when this unit dies.
+  tip_deathSound: deathSound<br><br>Sound played when this unit dies.
   tip_energyRecovery: energyRecovery<br><br>Energy recovered by the unit each turn.
-  tip_floatHeight: floatHeight<br><br>Distance between the bottom of this unit and the ground, in voxels. On an armor it overrides the float height of the soldier or unit wearing it.
+  tip_floatHeight: "floatHeight<br><br>How far above the ground this unit hovers. An armor overrides the height of the unit wearing it."
   tip_intelligence: intelligence<br><br>The higher the value, the longer this unit remembers
     player troops between turns.
   tip_isLeeroyJenkins: "isLeeroyJenkins<br>Unit marked as 'leeroy' must have a melee
@@ -1831,14 +1836,13 @@ en-US:
     <ul><li>ignore remaining TUs (charge even if not enough TUs to attack now);</li>
     <li>ignore dangerous tiles (grenades? pfff!);</li> <li>ignore OXCE melee dodge (leeroy
     is not intelligent enough to attack from behind).</li></ul>"
-  tip_kneelHeight: kneelHeight<br><br>Height of this unit when kneeling, in voxels. On an armor it overrides the height of the soldier or unit wearing it.
+  tip_kneelHeight: "kneelHeight<br><br>How high this unit is when kneeling. An armor overrides the height of the unit wearing it."
   tip_livingWeapon: livingWeapon<br><br>If yes, it ignores any weapon loadout associated
     with its rank in the alien deployment and only attacks with a weapon derived from
     its name.
   tip_meleeWeapon: meleeWeapon<br><br>This unit's built-in melee weapon (e.g. Lobsterman's
     Claws). Does not appear in the inventory.
-  tip_panicSound: panicSound<br><br>Sound ID from BATTLE.CAT played when this unit panics.
-    A list of sound IDs can be used too.
+  tip_panicSound: "panicSound<br><br>Sound played when this unit panics."
   tip_psiWeapon: psiWeapon<br><br>This unit's built-in psi weapon. Ignored if the unit
     doesn't have any psi skill. Does not appear in the inventory.
   tip_race: race<br><br>String ID of the unit race this unit belongs to. Alien races group the units that make up a crew; see Alien Races for the members list.
@@ -1850,7 +1854,7 @@ en-US:
   tip_specab: "specab<br><br>Special ability of this unit: <ul><li>0 = None;</li><li>1 = Explodes on Death (requires power and blastRadius on the corpse);</li><li>2 = Burns Floor;</li><li>3 = Burns Floor and explodes on Death.</li></ul>"
   tip_spotter: spotter<br><br>Determines how many turns sniper AI units can act on this
     unit seeing your troops.
-  tip_standHeight: standHeight<br><br>Height of this unit when standing, in voxels. On an armor it overrides the height of the soldier or unit wearing it.
+  tip_standHeight: "standHeight<br><br>How high this unit is when standing. An armor overrides the height of the unit wearing it."
   tip_value: value<br><br>Score that is awarded for killing this unit.
   tip_everyItemList: everyItemList<br><br>A list of item IDs. When this event pops up
     they are all transferred to the main Hideout (within 1 hour).
@@ -1923,7 +1927,7 @@ en-US:
   experienceTrainingMode31: train psi strength or psi skill (coinflip) x2
   experienceTrainingMode32: train nothing
   tip_maxRuns: For missions - this mission type can only execute this number of times, -1 for infinite.
-  tip_avoidRepeats: This is used to ensure different coordinates for this mission. It means "store an array of x previous coordinates, and don't use them again"
+  tip_avoidRepeats: "This keeps this mission from reappearing in the same place twice in a row; its last few landing spots are remembered and avoided."
   tip_reveal: Show all names untranslated. Click to toggle.
   tip_refresh: Purge the cache and reload mod data from files.
   tip_fundingBase: Country's base funding, in thousands. The starting funding can be anywhere between 1x and 2x the base funding.
@@ -1933,10 +1937,10 @@ en-US:
   tip_true: TRUE
   tip_false: FALSE
   tip_maxItems: maxItems<br><br>How many items this craft can carry. In OXCE the default for a craft is effectively unlimited; a craft weapon or module defaults to 0.
-  tip_deployment: deployment<br><br>Custom unit starting positions inside this craft, written as [x, y, z, facing]. If omitted, units are placed on empty spots from top-left to bottom-right, all facing top-right.
+  tip_deployment: "deployment<br><br>Starting positions of units inside this craft, as squares with a facing direction. Without it, units are placed on empty spots from top-left to bottom-right, all facing top-right."
   tip_battlescapeTerrainData: battlescapeTerrainData<br><br>The terrain used for battlescape missions involving this craft or UFO. Required for UFOs.
   tip_damageModifier: damageModifier<br><br>Decimal damage modifier (1.0 = 100%) this armor applies to each damage type, in the order None, Armor Piercing, Incendiary, High Explosive, Laser, Plasma, Stun, Melee, Acid, Smoke. OXCE adds ten more configurable damage types.
-  tip_spriteInv: spriteInv<br><br>Sprite used as the inventory background of a unit wearing this armor, and for the paper-doll layers when no layersDefinition is given.
+  tip_spriteInv: "spriteInv<br><br>Picture used as the inventory background of a unit wearing this armor."
   tip_grav: grav<br><br>Is this facility a Grav Shield? Each one grants an extra round in which the base defenses can fire again.
   tip_skillApplied: skillApplied<br><br>Is the melee accuracy skill applied to an attack made with this item? Only affects melee attacks. Deprecated in OXCE in favour of meleeMultiplier.
   tip_waypoint: waypoint<br><br>Does this weapon use waypoints (for example the Blaster Launcher)? Can also be set on ammo items to make them use the waypoint system.
@@ -1965,13 +1969,13 @@ en-US:
   tip_allowedArmorTypes: "allowedArmorTypes<br><br>List of armors that may use this voice set. Empty means all armors."
   tip_allowedGenders: "allowedGenders<br><br>List of genders that may use this voice set. Empty means all genders."
   tip_allowedUnitTypes: "allowedUnitTypes<br><br>List of unit types that may use this voice set. Empty means all unit types."
-  tip_annoyed: "annoyed<br><br>Sound ID(s) from BATTLE.CAT played when a unit is repeatedly manually selected. May be a list of options."
-  tip_selectUnit: "selectUnit<br><br>Sound ID(s) from BATTLE.CAT played when a unit is manually selected. May be a list of options."
-  tip_selectWeapon: "selectWeapon<br><br>Sound ID(s) from BATTLE.CAT played when a weapon of a unit is selected. May be a list of options."
-  tip_startMoving: "startMoving<br><br>Sound ID(s) from BATTLE.CAT played when a unit starts moving. May be a list of options."
+  tip_annoyed: "annoyed<br><br>Sound played when a unit is repeatedly selected by hand."
+  tip_selectUnit: "selectUnit<br><br>Sound played when a unit is selected by hand."
+  tip_selectWeapon: "selectWeapon<br><br>Sound played when a weapon of a unit is selected."
+  tip_startMoving: "startMoving<br><br>Sound played when a unit starts moving."
   tip_ufopediaType: "ufopediaType<br><br>UFOpaedia article the game opens for this entry (e.g. on a middle-button click in base screens) instead of the article named after the entry itself."
   #==================================================================================================================
-  tip_alienRank: "alienRank<br><br>Rank this deployment slot uses, as an index into the member list of the alien race."
+  tip_alienRank: "alienRank<br><br>Rank this deployment slot uses, as a place in the alien race's member list."
   tip_allWeaponTypes: "allWeaponTypes<br><br>Every weapon type this craft can mount, collected from all of its weapon slots."
   tip_allowedArmors: "allowedArmors<br><br>List of armors that crew may wear under this starting condition."
   tip_allowedCraft: "allowedCraft<br><br>List of vessels available at the start of the campaign."
@@ -1980,18 +1984,18 @@ en-US:
   tip_allowedVehicles: "allowedVehicles<br><br>List of auxilia that are allowed."
   tip_allowsBuying: "allowsBuying<br><br>List of item categories this research unlocks for purchase."
   tip_ammo: "ammo<br><br>Groups of ammo this weapon can load, one per attack. They are merged into compatibleAmmo."
-  tip_areas: "areas<br><br>Rectangles on the globe written as [lon1, lat1, lon2, lat2]. Anything that happens inside counts towards the activity graph of this region."
+  tip_areas: "areas<br><br>Part of the globe this region covers. Anything that happens inside counts towards this region's activity score."
   tip_battleTypes: "battleTypes<br><br>Item types this commendation can be earned with, such as firearms, grenades or medikits."
   tip_blocksTransformations: "blocksTransformations<br><br>Transformations that become unavailable once a soldier has undergone this one."
-  tip_cities: "cities<br><br>Cities of this region, each with a name and lon/lat coordinates. They appear on the globe and are used for terror sites."
+  tip_cities: "cities<br><br>Cities of this region, with their names. They appear on the globe and are used for terror sites."
   tip_civilianTypes: "civilianTypes<br><br>Units used as civilians on maps of this terrain."
   tip_commendations: "commendations<br><br>Commendations (infamy awards) that can be earned with this item, damage type, battle type or race."
-  tip_compatibleWeapons: "compatibleWeapons<br><br>Weapons this ammo fits, filled in from the ammo lists of those weapons."
-  tip_costs: "costs<br><br>TU cost of moving an item from this inventory slot to another one, written as target slot: cost."
+  tip_compatibleWeapons: "compatibleWeapons<br><br>Weapons this ammo fits."
+  tip_costs: "costs<br><br>TU cost of moving an item from one inventory slot to another."
   tip_count: "count<br><br>Number of UFOs to spawn in this wave."
   tip_criteria: "criteria<br><br>Values of the criteria columns of this commendation, one per stage."
   tip_dQty: "dQty<br><br>Random extra aliens spawned on top of the minimum, the same on every difficulty."
-  tip_damageAlter: "damageAlter<br><br>Damage parameters of this attack: multipliers, armor effectiveness, blast radius and so on. They are listed under the attack table."
+  tip_damageAlter: "damageAlter<br><br>Damage parameters of this attack: multipliers, armor effectiveness, blast radius and so on."
   tip_damageTypes: "damageTypes<br><br><ul><li>Item: damage types this item can deal.</li><li>Commendation: damage types kills can be earned with.</li><li>Enviro effect: damage types the effect deals through its conditions' weapon or ammo.</li></ul>"
   tip_data: "data<br><br>One entry per alien rank on this mission: how many aliens to spawn, which gear sets they use, how many appear outside the UFO and so on."
   tip_dependencies: "dependencies<br><br>Normal path: all of these must be completed before this project becomes available — unless one of the projects listed under 'Unlocked by any one of' unlocks it first. In addition, every topic in 'requires' must be done; no shortcut bypasses those."
@@ -2011,26 +2015,26 @@ en-US:
   tip_frequency: "frequency<br><br>How often this map block is picked relative to the others."
   tip_getOneFree: "getOneFree<br><br>Bonus research this project may grant for free when completed, for example a live alien handing over information about other races. Random: at most one of the listed topics, and a free grant never counts as a dependency."
   tip_groundTimer: "groundTimer<br><br>Seconds the UFO spends on ground waypoints."
-  tip_height: "height<br><br><ul><li>Map block: height in battlescape grid units.</li><li>Deployment: height of the battlescape map.</li><li>Sprite: height in pixels.</li></ul>"
-  tip_height__mapBlock: "height<br><br>Height of this map block, in battlescape grid units."
+  tip_height: "height<br><br><ul><li>Map block: height in Battlescape squares.</li><li>Deployment: height of the Battlescape map.</li><li>Sprite: height in pixels.</li></ul>"
+  tip_height__mapBlock: "height<br><br>Height of this map block, in Battlescape squares."
   tip_height__alienDeployments: "height<br><br>Height of the battlescape map for this deployment, in tiles."
   tip_heldBy: "heldBy<br><br>Units that have this item in their hands by default."
   tip_hemisphere: "hemisphere<br><br>Geoscape hemisphere of this terrain:<ul><li>-1 = northern;</li><li>0 = both;</li><li>1 = southern.</li></ul>"
   tip_highQty: "highQty<br><br>Number of aliens spawned on the hardest difficulty. Middle difficulties take the value in between."
   tip_itemSets: "itemSets<br><br>Three lists of items, one per alien technology level, that this rank comes equipped with."
   tip_items: "items<br><br>Items linked to this entry: what a battle type or damage type applies to, or what a commendation can be earned with."
-  tip_kcd: "kcd<br><br>Kill criteria deeds of this commendation, after parsing."
-  tip_killCriteria: "killCriteria<br><br>Raw kill criteria: what a soldier has to do to earn each stage, before the races, units and items are resolved."
-  tip_killCriteria2: "killCriteria2<br><br>Kill criteria grouped per stage, with races, units and items resolved into links."
+  tip_kcd: "kcd<br><br>What a soldier has to do to earn this commendation."
+  tip_killCriteria: "killCriteria<br><br>What a soldier has to do to earn each stage of this commendation."
+  tip_killCriteria2: "killCriteria2<br><br>What a soldier has to do to earn each stage, grouped by stage."
   tip_labelLat: "labelLat<br><br>Latitude of the country label on the globe, shown only when the globe is zoomed in with detail turned on."
   tip_labelLon: "labelLon<br><br>Longitude of the country label on the globe, shown only when the globe is zoomed in with detail turned on."
   tip_largeBlockLimit: "largeBlockLimit<br><br>Maximum number of large map blocks that may be placed when generating a map."
-  tip_layersDefaultPrefix: "layersDefaultPrefix<br><br>String prefix used to name the paper-doll layers of this armor when no explicit layer is set."
-  tip_layersDefinition: "layersDefinition<br><br>Paper-doll layers drawn over the inventory background for a unit wearing this armor, so one body sprite can be recoloured and combined."
+  tip_layersDefaultPrefix: "layersDefaultPrefix<br><br>Name of the overlay pictures for this armor when not set one by one."
+  tip_layersDefinition: "layersDefinition<br><br>Overlay pictures drawn on top of the inventory background of a unit wearing this armor, so one body picture can be recoloured and combined."
   tip_requiredTogetherFor: "requiredTogetherFor<br><br>Research projects that list this one among their dependencies. Completing this one only counts toward them on the normal path: all of their dependencies must be done together, or one of their shortcuts used."
   tip_strictDependents: "strictDependents<br><br>Research projects that directly or indirectly strictly need this one: they cannot be finished without it on any road — its own dependencies, a shortcut unlock, a free grant or an outside grant all count as roads away from it. If this one is blocked first, everything here is lost too."
-  tip_length: "length<br><br><ul><li>Map block: length in battlescape grid units.</li><li>Deployment: length of the battlescape map.</li></ul>"
-  tip_length__mapBlock: "length<br><br>Length of this map block, in battlescape grid units."
+  tip_length: "length<br><br><ul><li>Map block: length in Battlescape squares.</li><li>Deployment: length of the Battlescape map.</li></ul>"
+  tip_length__mapBlock: "length<br><br>Length of this map block, in Battlescape squares."
   tip_length__alienDeployments: "length<br><br>Length of the battlescape map for this deployment, in tiles."
   tip_loftemps: "loftemps<br><br>Deprecated hitbox definition that only works for 1x1 units. Use loftempsSet instead."
   tip_loot: "loot<br><br>Items carried by the aliens of this mission, and therefore recoverable after the battle."
@@ -2039,17 +2043,17 @@ en-US:
   tip_mapDataSets: "mapDataSets<br><br>Names of the tile sets (MCD plus PCK and TAB) that make up this terrain."
   tip_maxCount: "maxCount<br><br>How many times this map block may appear in one map. -1 means no limit."
   tip_maxStats: "maxStats<br><br>Upper bounds used to generate starting stats of a crew member. For psi skill it is the minimum of the first month of training."
-  tip_meleeAlter: "meleeAlter<br><br>Damage parameters of the melee attack of this item. They are listed under the attack table."
+  tip_meleeAlter: "meleeAlter<br><br>Damage parameters of the melee attack of this item."
   tip_medQty: "medQty<br><br>Number of aliens spawned on middle difficulties: more than lowQty, fewer than highQty. When absent, the middle takes the average of the two."
   tip_members: "members<br><br>Units that make up this race, in rank order. A position in this list is the rank number used by deployments; a rank that does not exist is filled in by repeating another unit."
   tip_minStats: "minStats<br><br>Lower bounds used to generate starting stats of a crew member. Psi skill is used as-is rather than generated."
-  tip_missionRegion: "missionRegion<br><br>Region this mission runs in instead of the one it is listed under. Used for regions without land."
+  tip_missionRegion: "missionRegion<br><br>Region this mission runs in instead of the region it belongs to. Used for regions without land."
   tip_missionWeights: "missionWeights<br><br>Weighted list of mission types for this region, for example STR_ALIEN_RESEARCH: 14."
-  tip_missionZones: "missionZones<br><br>Rectangles written as [lon1, lat1, lon2, lat2] where missions of this region may place their objectives. They are also waypoints for UFO trajectories."
+  tip_missionZones: "missionZones<br><br>Part of the region where missions of this region may place their objectives. Also waypoints for UFO flight paths."
   tip_nextStage: "nextStage<br><br>Deployment used for the next stage of a multi-stage mission."
   tip_oneTimeRandomEvents: "oneTimeRandomEvents<br><br>Events this script may fire once, with their weights."
   tip_percentageOutsideUfo: "percentageOutsideUfo<br><br>Share of the aliens spawned outside the UFO, in per cent."
-  tip_xpediaDeploymentRank: "Rank<br><br>Rank this deployment slot uses, as an index into the member list of the alien race."
+  tip_xpediaDeploymentRank: "Rank<br><br>Rank this deployment slot uses, as a place in the alien race's member list."
   tip_xpediaDeploymentQuantity: "Quantity<br><br>Aliens spawned for this rank: base count by difficulty (easy..medium..hard, equal neighbours collapsed) plus each random bonus as +🎲0–N (dQty, then extraQty, each an independent roll of 0..N). A missing or zero block is omitted."
   tip_xpediaDeploymentOutside: "Outside<br><br>Share of the aliens spawned outside the UFO, in per cent."
   tip_raceWeights: "Race weights<br><br>Which race flies this mission in each phase of the campaign. A column holds from its month until the next month starts. The number in a cell is the race's share of all the weights in that column, as a per cent — the engine rolls the race with that chance each time the mission is created, so 90 next to 10 means 90% against 10%."
@@ -2066,7 +2070,7 @@ en-US:
   tip_seeAlso: "seeAlso<br><br>Extra research topics shown as related reading on this article."
   tip_shade: "shade<br><br>Light level of the map, 0 being full daylight and 15 full darkness. Not used on UFO sites, where it comes from the globe."
   tip_singleImage: "singleImage<br><br>Is the image a single sprite rather than a sheet?"
-  tip_slots: "slots<br><br>Grid squares that make up this inventory section, written as [x, y]. A 2x2 section is [0, 0] [0, 1] [1, 0] [1, 1]."
+  tip_slots: "slots<br><br>Squares that make up this inventory section. A 2x2 section is four squares: two rows of two."
   tip_soldierBonusTypes: "soldierBonusTypes<br><br>Soldier bonuses granted by each stage of this commendation, in stage order."
   tip_startingCondition: "startingCondition<br><br>Crew and equipment limits this mission imposes on the player."
   tip_statCaps: "statCaps<br><br>Stats that a crew member can no longer raise through experience. A stat still goes over the cap once, then stops growing."
@@ -2078,7 +2082,7 @@ en-US:
   tip_terrains: "terrains<br><br>Terrains this mission may pick from when generating its map. Not used on UFO sites, where the terrain comes from the globe."
   tip_text: "text<br><br>String ID of the description displayed on this article."
   tip_textures: "textures<br><br>Geoscape textures used to paint this terrain on the globe."
-  tip_timer: "timer<br><br>Delay before this wave arrives or this event fires. Waves count it in minutes after the previous wave."
+  tip_timer: "timer<br><br>How long before this wave arrives or this event fires."
   tip_title: "title<br><br>String ID of the article title. If omitted, the id is used."
   tip_totalProducedItems: "totalProducedItems<br><br>Average items produced per run, counting the random results by their chance."
   tip_trajectory: "trajectory<br><br>Flight path this UFO follows when it enters the atmosphere."
@@ -2093,9 +2097,9 @@ en-US:
   tip_alternativelyRequiresBlocked: "alternativelyRequiresBlocked<br><br>One-of groups of permanently blockable projects: each line is a choice and any one of its members is enough for the project downstream of it. The groups combine with AND — every group needs a side."
   tip_waves: "waves<br><br>UFO waves spawned as this mission progresses, in order."
   tip_weapon: "weapon<br><br>Weapon this HWP article talks about. Only used on HWP articles."
-  tip_width: "width<br><br><ul><li>Map block: width in battlescape grid units.</li><li>Deployment: width of the battlescape map.</li><li>Sprite: width in pixels.</li></ul>"
-  tip_width__mapBlock: "width<br><br>Width of this map block, in battlescape grid units."
-  tip_width__alienDeployments: "width<br><br>Width of the battlescape map for this deployment, in tiles."
+  tip_width: "width<br><br><ul><li>Map block: width in Battlescape squares.</li><li>Deployment: width of the Battlescape map.</li><li>Sprite: width in pixels.</li></ul>"
+  tip_width__mapBlock: "width<br><br>Width of this map block, in Battlescape squares."
+  tip_width__alienDeployments: "width<br><br>Width of the Battlescape map for this deployment, in squares."
   tip_xcomBaseInCountryTriggers: "xcomBaseInCountryTriggers<br><br>Countries that must, or must not, hold a Hideout of yours for this script to run."
   #==================================================================================================================
   tip_abortCutscene: 'abortCutscene<br><br>Cutscene played when the mission is aborted. "winGame" and "loseGame" both return the player to the main menu afterwards.'
@@ -2103,7 +2107,7 @@ en-US:
   tip_alert: "alert<br><br>Message shown in the popup when this mission appears on the globe."
   tip_alertBackground: "alertBackground<br><br>Background image of that popup."
   tip_alertDescription: "alertDescription<br><br>Extra description shown behind the [Info] button on the target screen."
-  tip_allowedIn: "allowedIn<br><br>Missions and starting conditions that allow this outfit or vessel. Filled in from their own allowed lists."
+  tip_allowedIn: "allowedIn<br><br>Missions and starting conditions that allow this outfit or vessel."
   tip_allowedItems: "allowedItems<br><br>Items that may be taken on this mission. Anything else stays in the Hideout."
   tip_allowsDeadSoldiers: "allowsDeadSoldiers<br><br>Can dead soldiers undergo this transformation? They come back to life in the Hideout that started the project."
   tip_allowsLiveSoldiers: "allowsLiveSoldiers<br><br>Can live, unwounded soldiers undergo this transformation?"
@@ -2115,8 +2119,8 @@ en-US:
   tip_background: "background<br><br>Background image shown in the window of this event."
   tip_baseDetectionChance: "baseDetectionChance<br><br>Chance in per cent that the Hideout radar picks up a vessel entering its range."
   tip_baseDetectionRange: "baseDetectionRange<br><br>Radar range of a Hideout in nautical miles. Above zero it also scans for your vessels and sends hunt missions after them."
-  tip_berserkFemale: "berserkFemale<br><br>Berserk sound for female crew. A single sound ID or a list of them."
-  tip_berserkMale: "berserkMale<br><br>Berserk sound for male crew. A single sound ID or a list of them."
+  tip_berserkFemale: "berserkFemale<br><br>Berserk sound for female crew."
+  tip_berserkMale: "berserkMale<br><br>Berserk sound for male crew."
   tip_briefing: "briefing<br><br>Data for the mission briefing screen: text, background, music and palette."
   tip_builtIn: "builtIn<br><br>Units that carry this item built in, so it never appears in their inventory."
   tip_bulletSaving: "bulletSaving<br><br>Apply statistical bullet saving to this craft weapon?"
@@ -2133,34 +2137,34 @@ en-US:
   tip_costSalarySergeant: "costSalarySergeant<br><br>Extra monthly pay for each Sergeant."
   tip_craftInventoryTile: "craftInventoryTile<br><br>Grid square [x, y, z] where the vessel's weapon pile sits. Without it, the square of the first crew member is used."
   tip_createsClone: "createsClone<br><br>Apply the transformation to a fresh copy of the soldier instead of the soldier themself."
-  tip_customArmorPreviewIndex: "customArmorPreviewIndex<br><br>Icon for this outfit on the craft screen: one index into the CustomArmorPreviews sheet, or a list of indices for a larger icon."
-  tip_customItemPreviewIndex: "customItemPreviewIndex<br><br>Icon for this auxilium on the craft screen: one index into the CustomItemPreviews sheet, or a list of indices for a larger icon."
+  tip_customArmorPreviewIndex: "customArmorPreviewIndex<br><br>Icon for this outfit on the craft screen."
+  tip_customItemPreviewIndex: "customItemPreviewIndex<br><br>Icon for this auxilium on the craft screen."
   tip_customUfo: "customUfo<br><br>UFO this mission hands to addUFO map commands, so one script can be shared by many missions."
   tip_cutscene: "cutscene<br><br>Cutscene played when this research is completed."
-  tip_deathFemale: "deathFemale<br><br>Death sound for female crew. A single sound ID or a list of them."
-  tip_deathMale: "deathMale<br><br>Death sound for male crew. A single sound ID or a list of them."
+  tip_deathFemale: "deathFemale<br><br>Death sound for female crew."
+  tip_deathMale: "deathMale<br><br>Death sound for male crew."
   tip_defaultArmor: "defaultArmor<br><br>Outfits a crew member is switched to when the one worn is not allowed on this mission, as a weighted list per crew type. The special id noChange keeps the original outfit."
-  tip_depth: "depth<br><br>Lowest and highest map depth, written as [min, max]. The actual depth is picked at random unless the mission sets it."
+  tip_depth: "depth<br><br>How deep this mission's map is, as a range. The actual depth is picked at random within the range unless the mission sets it."
   tip_description: "description<br><br>String ID of the text describing this event or commendation."
   tip_despawnPenalty: "despawnPenalty<br><br>Score the aliens gain when this site is left alone until it disappears."
   tip_disables: "disables<br><br>Research projects that become unavailable once this one is completed."
   tip_disabledBy: "disabledBy<br><br>Research projects that become unavailable once any one of them is completed. Completing this one first keeps it available; completing any of them first blocks it permanently."
   tip_dogfightExperience: "dogfightExperience<br><br>Chance in per cent to improve a stat (bravery, firing or reactions) after a won dogfight, given per stat."
-  tip_duration: "duration<br><br>Shortest and longest time this mission stays on the globe, in hours, written as [min, max]."
+  tip_duration: "duration<br><br>How long this mission stays on the globe, as a range of hours."
   tip_enviroEffects: "enviroEffects<br><br>Environment effects applied to battles on this terrain or mission."
   tip_escapeType: "escapeType<br><br>Which tiles count as escape tiles:<ul><li>0 = none;</li><li>1 = exit tiles;</li><li>2 = entry tiles;</li><li>3 = either.</li></ul>"
-  tip_events: "events<br><br>Events that reference this entry, filled in from their own fields."
-  tip_events__research: "events<br><br>Events that may grant this research as bonus research, filled in from each event's own research list."
+  tip_events: "events<br><br>Events that reference this entry."
+  tip_events__research: "events<br><br>Events that may grant this research as bonus research."
   tip_executionOdds: "executionOdds<br><br>Chance in per cent that this script command runs."
   tip_executionChances: "executionChances<br><br>Chance in per cent that this map script command runs."
   tip_explodeInventory: "explodeInventory<br><br>How primed items in the inventory behave:<ul><li>-1 = use the global setting;</li><li>0 = never explode in the inventory;</li><li>1 = explode in the inventory, except in the hands;</li><li>2 = explode in the inventory anywhere.</li></ul>"
   tip_facilityTriggers: "facilityTriggers<br><br>Facilities in any Hideout that enable or forbid this script. true requires one to be built, false requires it not to be."
   tip_femaleFrequency: "femaleFrequency<br><br>Chance in per cent that a newly hired crew member is female."
   tip_firstMonth: "firstMonth<br><br>First month this script runs in. 0 means from the start of a new campaign."
-  tip_flagOffset: "flagOffset<br><br>Offset into the flag sprite sheet for this crew type."
+  tip_flagOffset: "flagOffset<br><br>Picture of the flag shown for this crew type."
   tip_flatOverallStatChange: "flatOverallStatChange<br><br>Direct change to the soldier's stats: tu: 5 gives 5 more maximum TU, tu: -5 takes 5 away."
   tip_forbiddenCraft: "forbiddenCraft<br><br>Vessels that may not be used under this starting condition."
-  tip_forbiddenIn: "forbiddenIn<br><br>Missions and starting conditions that forbid this outfit or vessel. Filled in from their own forbidden lists."
+  tip_forbiddenIn: "forbiddenIn<br><br>Missions and starting conditions that forbid this outfit or vessel."
   tip_forbiddenVehicles: "forbiddenVehicles<br><br>Auxilia that may not be used under this starting condition."
   tip_fuseTriggerEvents: "fuseTriggerEvents<br><br>How fuse triggers behave: which of them are thrown, primed, stepped on or otherwise set off."
   tip_genMission: "genMission<br><br>Alien mission this Hideout generates, with its chances."
@@ -2183,14 +2187,14 @@ en-US:
   tip_lastMonth: "lastMonth<br><br>Last month this script runs in. -1 means no limit."
   tip_loseCutscene: 'loseCutscene<br><br>Cutscene played when the mission is lost. "winGame" and "loseGame" both return the player to the main menu afterwards.'
   tip_lowerBoundAtMinStats: "lowerBoundAtMinStats<br><br>Let stat changes drop below the minimum stats of the new crew type?"
-  tip_markerIcon: "markerIcon<br><br>Icon used for this site on the globe, taken from the GlobeMarkers sprites."
+  tip_markerIcon: "markerIcon<br><br>Icon shown for this site on the globe."
   tip_markerName: "markerName<br><br>String ID naming this mission type on the globe."
   tip_maxDifficulty: "maxDifficulty<br><br>Hardest difficulty this command still applies to."
   tip_maxFunds: "maxFunds<br><br>Command applies only while the new month's funds are below this amount. Not checked before the first month."
   tip_maxLargeUnits: "maxLargeUnits<br><br>How many 2x2 crew and 2x2 auxilia this vessel can carry. -1 means unlimited."
   tip_maxScore: "maxScore<br><br>Command applies only while last month's rating was below this amount. Not checked before the first month."
   tip_meleeAccuracy: "meleeAccuracy<br><br>Stats that feed melee accuracy through the item's meleeMultiplier."
-  tip_meleeOriginVoxelVerticalOffset: "meleeOriginVoxelVerticalOffset<br><br>Vertical offset of the point a melee attack is measured from, overriding the unit's own value."
+  tip_meleeOriginVoxelVerticalOffset: "meleeOriginVoxelVerticalOffset<br><br>How high the melee attack is measured from. An armor overrides the unit's own value."
   tip_minDifficulty: "minDifficulty<br><br>Easiest difficulty this command applies to."
   tip_minFunds: "minFunds<br><br>Command applies only while the new month's funds are above this amount. Not checked before the first month."
   tip_minRank: "minRank<br><br>Lowest rank a soldier needs to be eligible: 0 = recruit, 5 = commander."
@@ -2209,19 +2213,19 @@ en-US:
   tip_objectivePopup: "objectivePopup<br><br>Message shown between turns once the objectives are fulfilled."
   tip_objectivesRequired: "objectivesRequired<br><br>How many of those tiles must be destroyed for the mission to count as won."
   tip_objectiveType: "objectiveType<br><br>Map tile type counted when tallying the mission objectives."
-  tip_panicFemale: "panicFemale<br><br>Panic sound for female crew. A single sound ID or a list of them."
-  tip_panicMale: "panicMale<br><br>Panic sound for male crew. A single sound ID or a list of them."
+  tip_panicFemale: "panicFemale<br><br>Panic sound for female crew."
+  tip_panicMale: "panicMale<br><br>Panic sound for male crew."
   tip_percentGainedStatChange: "percentGainedStatChange<br><br>Change to the stats the soldier has trained up since joining, in per cent: firing: -100 removes all of it, firing: 10 adds a tenth."
   tip_personalLightNeutral: "personalLightNeutral<br><br>Brightness of the personal light of a neutral unit wearing this outfit."
   tip_placeSound: "placeSound<br><br>Sound played when this facility is placed in a Hideout."
   tip_primeSound: "primeSound<br><br>Sound played when this item is primed."
   tip_producedSoldierArmor: "producedSoldierArmor<br><br>Outfit the soldier wears once the project finishes, used when keepSoldierArmor is off. Empty means the default outfit of the new crew type."
   tip_producedSoldierType: "producedSoldierType<br><br>Crew type the soldier becomes. Empty means the type does not change."
-  tip_randomDelay: "randomDelay<br><br>Extra delay picked at random, in minutes. The total is startDelay plus a random value up to this."
+  tip_randomDelay: "randomDelay<br><br>How much extra this mission can wait beyond its fixed delay before it appears. Between the two ends, it can appear at any time."
   tip_randomItemList: "randomItemList<br><br>Items of which one is picked at random and moved to the Hideout when this event pops up."
   tip_randomMultiItemList: "randomMultiItemList<br><br>Groups of items and counts, one of which is picked at random and moved to the Hideout when this event pops up."
-  tip_rankBattleSprite: "rankBattleSprite<br><br>Offset of this crew type's rank sprites in SMOKE.PCK."
-  tip_rankSprite: "rankSprite<br><br>Offset of this crew type's rank sprites in BASEBITS.PCK."
+  tip_rankBattleSprite: "rankBattleSprite<br><br>Rank badge pictures shown for this crew type in battle."
+  tip_rankSprite: "rankSprite<br><br>Rank badge pictures shown for this crew type on the base screens."
   tip_rankStrings: "rankStrings<br><br>Rank names used by this crew type instead of the standard ten."
   tip_recoverCorpse: "recoverCorpse<br><br>Recover the corpse of a killed unit even though the body itself can be captured. Lets a mod ignore the dead bodies of killed humans."
   tip_recovery: "recovery<br><br>Resources this outfit or bonus restores to the wearer every turn: TU, energy, health, stun, morale and freshness."
@@ -2238,30 +2242,30 @@ en-US:
   tip_selfDestructItem: "selfDestructItem<br><br>Item created in the wearer's hands when this outfit is destroyed."
   tip_soldierBonusType: "soldierBonusType<br><br>Soldier bonus granted to the soldier by this project."
   tip_soldierNames: "soldierNames<br><br>Name files used for this crew type. The word delete clears the names loaded so far."
-  tip_spawnedSoldier: "spawnedSoldier<br><br>Overrides for the attributes of the person joining, written the same way as in a saved game."
-  tip_spriteFaceColor: "spriteFaceColor<br><br>New palette indices for face pixels, one per avatar."
-  tip_spriteFaceGroup: "spriteFaceGroup<br><br>Palette group used for face pixels."
-  tip_spriteHairColor: "spriteHairColor<br><br>New palette indices for hair pixels, one per avatar."
-  tip_spriteHairGroup: "spriteHairGroup<br><br>Palette group used for hair pixels."
-  tip_spriteUtileColor: "spriteUtileColor<br><br>New palette indices for utility pixels, one per avatar."
-  tip_spriteUtileGroup: "spriteUtileGroup<br><br>Palette group used for utility pixels."
-  tip_startDelay: "startDelay<br><br>Minutes to delay the start of the mission, rounded down to the nearest 30. 0 uses the mission's own wave timer."
+  tip_spawnedSoldier: "spawnedSoldier<br><br>Overrides for the attributes of the person joining the crew."
+  tip_spriteFaceColor: "spriteFaceColor<br><br>Colours for the face pixels, one per avatar."
+  tip_spriteFaceGroup: "spriteFaceGroup<br><br>Group of colours used for the face pixels."
+  tip_spriteHairColor: "spriteHairColor<br><br>Colours for the hair pixels, one per avatar."
+  tip_spriteHairGroup: "spriteHairGroup<br><br>Group of colours used for the hair pixels."
+  tip_spriteUtileColor: "spriteUtileColor<br><br>Colours for the utility pixels, one per avatar."
+  tip_spriteUtileGroup: "spriteUtileGroup<br><br>Group of colours used for the utility pixels."
+  tip_startDelay: "startDelay<br><br>How long this mission waits before it starts. 0 means it starts on its normal schedule."
   tip_stopsMissions: "stopsMissions<br><br>Alien missions that stop running once this research is completed."
   tip_takeoffSound: "takeoffSound<br><br>Sound played when this vessel takes off."
   tip_targetBaseOdds: "targetBaseOdds<br><br>Chance in per cent that this mission targets a region holding one of your Hideouts instead of a random region."
-  tip_timerRandom: "timerRandom<br><br>Extra delay picked at random, in minutes. The total is timer plus a random value up to this."
+  tip_timerRandom: "timerRandom<br><br>How much extra this event or wave can wait beyond its fixed delay before it appears. Between the two ends, it can appear at any time."
   tip_trainingStatCaps: "trainingStatCaps<br><br>Stats a crew member can no longer raise through combat or Hideout training."
   tip_turnLimit: "turnLimit<br><br>Number of turns before the mission ends by itself. 0 means no limit."
-  tip_tuThrow: "tuThrow<br><br>TU spent to throw, prime and unprime this item, written as throw prime unprime."
+  tip_tuThrow: "tuThrow<br><br>TU spent to throw, prime and unprime this item."
   tip_unlockedResearch: "unlockedResearch<br><br>Research granted for free when the mission succeeds."
   tip_unlocksMissions: "unlocksMissions<br><br>Alien missions that become available once this research is completed."
   tip_unprimeSound: "unprimeSound<br><br>Sound played when this item is unprimed."
   tip_upperBoundAtMaxStats: "upperBoundAtMaxStats<br><br>Let stat changes go above the maximum stats of the new crew type?"
   tip_upperBoundAtStatCaps: "upperBoundAtStatCaps<br><br>Let stat changes go above the stat caps of the new crew type?"
   tip_useAllStartTiles: "useAllStartTiles<br><br>Base the craft preview on every spawnable tile rather than only the ones named in the deployment."
-  tip_useTable: "useTable<br><br>Remove this mission from the mission tables now that it exists as a script."
-  tip_vaporColorSurface: "vaporColorSurface<br><br>Color offset of the vapor trail for surface, that is non-underwater, deployments."
-  tip_varName: "varName<br><br>Internal variable used to track maxRuns and avoidRepeats for this command."
+  tip_useTable: "useTable<br><br>Whether this mission can also appear on its own, through the region's mission table, after the script has created it. No means it only ever appears through the script."
+  tip_vaporColorSurface: "vaporColorSurface<br><br>Colour of the vapor trail for surface (not underwater) deployments."
+  tip_varName: "varName<br><br>Name the game uses to remember how often this mission has already run and where it has appeared."
   tip_vip: "vip<br><br>Is this unit a VIP? Used by escort and protect-the-VIP missions."
   tip_vipSurvivalPercentage: "vipSurvivalPercentage<br><br>Share of the VIPs that must survive for the mission to count as won."
   tip_weaponDamage: "weaponDamage<br><br>Stats that add to the damage of a weapon through its damageBonus."
@@ -2272,17 +2276,17 @@ en-US:
   tip_alienBaseUpgrades: "alienBaseUpgrades<br><br>Weighted list of alien base upgrades, listed by the number of months passed."
   tip_allowPiloting: "allowPiloting<br><br>Can this crew type pilot a vessel? Turn it off for the ones that should only ride along."
   tip_allowPromotion: "allowPromotion<br><br>Can this crew type be promoted? Turn it off for those that do not need a military hierarchy."
-  tip_annoyedFemale: "annoyedFemale<br><br>Sound played when a female unit wearing this outfit is repeatedly selected by hand. A single sound ID or a list of them."
-  tip_annoyedMale: "annoyedMale<br><br>Sound played when a male unit wearing this outfit is repeatedly selected by hand. A single sound ID or a list of them."
-  tip_annoyedSound: "annoyedSound<br><br>Sound played when this unit is repeatedly selected by hand. A single sound ID or a list of them."
+  tip_annoyedFemale: "annoyedFemale<br><br>Sound played when a female unit wearing this outfit is repeatedly selected by hand."
+  tip_annoyedMale: "annoyedMale<br><br>Sound played when a male unit wearing this outfit is repeatedly selected by hand."
+  tip_annoyedSound: "annoyedSound<br><br>Sound played when this unit is repeatedly selected by hand."
   tip_buildOverFacilities: "buildOverFacilities<br><br>Facilities this one can be built over. When empty, it can be built over anything that allows it."
   tip_cheatTurn: "cheatTurn<br><br>Turn on which the aliens learn where all your units are. Vanilla does it on turn 20."
-  tip_civiliansByType: "civiliansByType<br><br>Extra civilians to spawn, written as civilian type and their maximum number. The actual count is again 50-100% of it, rounded up."
+  tip_civiliansByType: "civiliansByType<br><br>Extra civilians to spawn, by civilian type and their maximum number. The actual count is 50-100% of it, rounded up."
   tip_confSnap: "confSnap<br><br>Actions and ammo slots used by the snap shot of this weapon, so one weapon can fire different ammo through the same action."
   tip_costSalarySquaddie: "costSalarySquaddie<br><br>Extra monthly pay for each Squaddie."
   tip_counterMax: "counterMax<br><br>This script command only runs while its counter, named by missionVarName, is at most this number. -1 means no upper limit."
   tip_counterMin: "counterMin<br><br>This script command only runs while its counter, named by missionVarName, is at least this number."
-  tip_craftTransformations: "craftTransformations<br><br>Vessels that change into another one under this starting condition, written as oldVessel: newVessel."
+  tip_craftTransformations: "craftTransformations<br><br>Vessels that change into another vessel under this starting condition."
   tip_defaultInvSlotX: "defaultInvSlotX<br><br>Column of the inventory slot square where a built-in weapon is placed when the unit is created."
   tip_defaultInvSlotY: "defaultInvSlotY<br><br>Row of the inventory slot square where a built-in weapon is placed when the unit is created."
   tip_destroyRequiredItems: "destroyRequiredItems<br><br>Are the required items used up when the landing is confirmed, instead of only being checked?"
@@ -2301,25 +2305,25 @@ en-US:
   tip_oneTimeSequentialEvents: "oneTimeSequentialEvents<br><br>Events spawned one after another, each only once. The first that has not been generated yet is the one spawned."
   tip_percentOverallStatChange: "percentOverallStatChange<br><br>Change to the soldier's overall stats, in per cent: tu: 5 adds 5% of their maximum TU, tu: -5 takes 5% away."
   tip_personalLightHostile: "personalLightHostile<br><br>Brightness of the personal light of a hostile unit wearing this outfit."
-  tip_rankTinySprite: "rankTinySprite<br><br>Offset of this crew type's rank sprites in TinyRanks."
+  tip_rankTinySprite: "rankTinySprite<br><br>Small rank badge pictures shown for this crew type."
   tip_recoveryTransformations: "recoveryTransformations<br><br>Items recovered as something else after the battle, with how many of the result each recovered item turns into."
   tip_reset: "reset<br><br>Clear the bonuses gained from earlier transformations, and forget which ones the soldier has had."
-  tip_selectUnitFemale: "selectUnitFemale<br><br>Sound played when a female unit wearing this outfit is selected. A single sound ID or a list of them."
-  tip_selectUnitMale: "selectUnitMale<br><br>Sound played when a male unit wearing this outfit is selected. A single sound ID or a list of them."
-  tip_selectUnitSound: "selectUnitSound<br><br>Sound played when this unit is selected. A single sound ID or a list of them."
-  tip_selectWeaponFemale: "selectWeaponFemale<br><br>Sound played when a weapon of a female unit wearing this outfit is selected. A single sound ID or a list of them."
-  tip_selectWeaponMale: "selectWeaponMale<br><br>Sound played when a weapon of a male unit wearing this outfit is selected. A single sound ID or a list of them."
-  tip_selectWeaponSound: "selectWeaponSound<br><br>Sound played when a weapon of this unit is selected. A single sound ID or a list of them."
+  tip_selectUnitFemale: "selectUnitFemale<br><br>Sound played when a female unit wearing this outfit is selected."
+  tip_selectUnitMale: "selectUnitMale<br><br>Sound played when a male unit wearing this outfit is selected."
+  tip_selectUnitSound: "selectUnitSound<br><br>Sound played when this unit is selected."
+  tip_selectWeaponFemale: "selectWeaponFemale<br><br>Sound played when a weapon of a female unit wearing this outfit is selected."
+  tip_selectWeaponMale: "selectWeaponMale<br><br>Sound played when a weapon of a male unit wearing this outfit is selected."
+  tip_selectWeaponSound: "selectWeaponSound<br><br>Sound played when a weapon of this unit is selected."
   tip_spawnedItemCount: "spawnedItemCount<br><br>How many of the spawned item are added when this research project is completed."
   tip_spawnedPersonName: "spawnedPersonName<br><br>Name given to the person who joins. It is translated like any other string ID."
   tip_spawnItem: "spawnItem<br><br>Item created when this projectile or explosion goes off."
   tip_spawnItemChance: "spawnItemChance<br><br>Chance in per cent that the item is spawned at all."
   tip_siteType: "Site deployment<br><br>The battlescape this mission's site or alien base is fought on. Without it the site takes the deployment tied to the region area it lands in."
-  tip_spawnZone: "Site zone<br><br>Which part of the region the site or alien base appears in: an index into that region's mission zones, the boxes drawn on the region's map. Without it the site follows the flight's own starting zone. It decides where in the region you will find this mission, not what you fight there."
+  tip_spawnZone: "Site zone<br><br>Which part of the region the site or alien base appears in. Without it the site follows the flight's own starting zone. It decides where in the region you will find this mission, not what you fight there."
   tip_specialChance: "specialChance<br><br>Chance in per cent that the special effects of this explosion happen at all: mine triggering, corpse explosion, zombifying, unit or item spawning."
-  tip_startMovingFemale: "startMovingFemale<br><br>Sound played when a female unit wearing this outfit starts moving. A single sound ID or a list of them."
-  tip_startMovingMale: "startMovingMale<br><br>Sound played when a male unit wearing this outfit starts moving. A single sound ID or a list of them."
-  tip_startMovingSound: "startMovingSound<br><br>Sound played when this unit starts moving. A single sound ID or a list of them."
+  tip_startMovingFemale: "startMovingFemale<br><br>Sound played when a female unit wearing this outfit starts moving."
+  tip_startMovingMale: "startMovingMale<br><br>Sound played when a male unit wearing this outfit starts moving."
+  tip_startMovingSound: "startMovingSound<br><br>Sound played when this unit starts moving."
   tip_targetMatrix: "targetMatrix<br><br>Targets this item may be used against, as a bit map built from the allowed target kinds."
   tip_tractorBeamPower: "tractorBeamPower<br><br>How strongly this weapon slows a UFO down while it is in range and the weapon is active."
   tip_tuUnload: "tuUnload<br><br>TU needed to unload this item. In OXCE the cost of moving the ammo from its slot into a hand is paid on top of it."
@@ -2625,7 +2629,12 @@ en-US:
   sprayWaypoints: Spray shot waypoints
   stimulant: Stim uses
   strengthApplied: Strength applied?
+  stunBoostItems: Items dealing extra stun
+  stunImmuneArmors: Armors immune to stun
   stunRecovery: Stun recovery
+  stunRecoveryItems: Items removing stun
+  stunReducedItems: Items dealing reduced stun
+  stunRegenArmors: Armors regenerating stun
   throwMultiplier: Throwing accuracy multiplier
   transferTime: Hours to transfer
   tuAimed: Aimed shot TU cost, %
@@ -2876,6 +2885,8 @@ en-US:
   TU: TU
   A-Z: A-Z
   aboutexport: Export as a single file. Will take some seconds to complete. Exported HTML can work by itself anywhere, but open it from the OXCE root directory if you want images.
+  exportXpediaWithPack: "Export XPedia with %s included"
+  downloadXpediaWithoutModpack: Download XPedia without modpack
   FACTION_HOSTILE: enemi(es)
   FACTION_NEUTRAL: civilian(s)
   FACTION_PLAYER: alli(es)
@@ -2968,11 +2979,11 @@ en-US:
   xpediaScriptOnce: A window of a single month, so the script can run at most once in a campaign.
   xpediaScriptDelay: First wave after
   xpediaScriptDelayMissionTimer: Mission timer
-  tip_xpediaScriptDelayMissionTimer: "No delay is stated, so the countdown is the mission's own first wave: its timer is halved first and then rolled against."
+  tip_xpediaScriptDelayMissionTimer: "How long before this mission first appears on the Geoscape. The script sets no wait of its own, so it appears on the mission's normal schedule."
   xpediaScriptDelayFixed: Fixed delay
-  tip_xpediaScriptDelayFixed: "The game waits exactly this long and then replaces the mission's own first-wave timer with it. Countdowns tick down in half-hour steps, so the wave appears on the next step after it expires."
+  tip_xpediaScriptDelayFixed: "How long the game waits before this mission first appears on the Geoscape. Once the wait is over, the first wave arrives."
   xpediaScriptDelayRolled: Rolled delay
-  tip_xpediaScriptDelayRolled: "The game rolls a delay from this range and uses it in place of the mission's own first-wave timer. Countdowns tick down in half-hour steps, so the wave appears on the next step after it expires."
+  tip_xpediaScriptDelayRolled: "How long the game waits before this mission first appears on the Geoscape. Between the two ends of the range, it can appear at any time."
   xpediaScriptChanceToActivate: Chance to activate
   tip_xpediaScriptChanceToActivate: "The chance, rolled once a month, that this script runs at all while its other conditions hold."
   xpediaScriptMaxRuns: Missions this script may create under its variable, across the whole campaign.
@@ -2999,13 +3010,15 @@ en-US:
   xpediaScriptMinDifficulty: difficulty at least
   xpediaScriptMaxDifficulty: difficulty at most
   xpediaScriptUseTable: Removed from mission table
-  tip_xpediaScriptUseTable: "Yes is the default: after this script spawns its mission, that mission type is struck from the region's mission table until every region's table has been drained and the tables are dealt again, so it cannot be picked in that region before then. No: the mission stays on the table at its full weight and can be picked again at once."
+  tip_xpediaScriptUseTable: "Whether this mission can also appear on its own after the script has created it. Yes means it can appear through the script and through the region's mission table; No means only through the script."
   xpediaEventActivates: Activates event
   tip_xpediaEventActivates: "A one-time event fires at most once per campaign; other events can fire again in later months while the script's other conditions hold."
   xpediaEventFromMonth: From month
   xpediaEventFromFounding: From the founding of the first base
   xpediaScriptPickedRandom: Picked at random
   xpediaEventInOrder: In order
+  xpediaEventDelay: Event delay
+  tip_xpediaEventDelay: "How long until this event appears on the Geoscape and what it does (research, funds, item changes, score) happens. Between the two ends of a range, it can appear at any time."
   xpediaTrajectoryAnywhereMark: A stop inside a dotted ring is one the game puts anywhere on the globe, so it has no place of its own to show; it is drawn at the middle of the map.
   #=================== Field labels ===================
   #Countries
@@ -3210,19 +3223,19 @@ en-US:
   tip_chancePerTurn__environmentalCondition: "chancePerTurn<br><br>Chance in per cent per turn for each living unit of the faction to be damaged. Default 0, meaning off. The player's first turn is never affected."
   tip_firstTurn__environmentalCondition: "firstTurn<br><br>First battle turn on which this condition can trigger, inclusive. Default 1."
   tip_lastTurn__environmentalCondition: "lastTurn<br><br>Last battle turn on which this condition can trigger, inclusive. Default 1000."
-  tip_color__environmentalCondition: "color<br><br>Color of the message shown when this condition damages a unit, as palette index 0-255."
+  tip_color__environmentalCondition: "color<br><br>Colour of the message shown when this condition damages a unit."
   tip_side__environmentalCondition: "side<br><br>Which side takes the hit: 0 front, 1 left, 2 right, 3 rear, 4 under. -1 means a random side per hit."
   tip_bodyPart__environmentalCondition: "bodyPart<br><br>Which body part takes the hit: 0 head, 1 torso, 2 right arm, 3 left arm, 4 right leg, 5 left leg. -1 means a random part per hit."
   tip_weaponOrAmmo__environmentalCondition: "weaponOrAmmo<br><br>Item whose damage type and power are dealt directly, with no shooter, range reduction or area of effect."
   tip_message__environmentalCondition: "message<br><br>Message shown on the turn banner when this condition damages at least one unit of the faction."
-  tip_ambience: "ambience<br><br>Sound looped continuously during the battle in BATTLE.CAT. -1 means none. While this is set, ambienceRandom is ignored."
+  tip_ambience: "ambience<br><br>Sound heard throughout the battle. None if unset."
   tip_ambientVolume: "ambientVolume<br><br>Volume of the ambient sound on its own channel. 0.5 is half as loud as 1. Default 0.5."
   tip_ambienceRandom: "ambienceRandom<br><br>Sounds picked at random intervals during the battle. Only used when ambience is not set."
-  tip_ambienceRandomDelay: "ambienceRandomDelay<br><br>Minimum and maximum delay in seconds between random ambient sounds, written as [min, max]. Default [20, 60]."
+  tip_ambienceRandomDelay: "ambienceRandomDelay<br><br>Shortest and longest delay, in seconds, between random ambient sounds. 20-60 if unset."
   tip_mapScripts: "mapScripts<br><br>Map script names one of which is picked at random for each mission instead of the single script."
   tip_direction__mapScriptCommand: "direction<br><br>Axis this command runs along: V (north-south), H (east-west) or B (both). Required for addLine and digTunnel."
   tip_groups__mapScriptCommand: "groups<br><br>Map block group numbers this command picks its blocks from. Used only when blocks is not stated."
-  tip_blocks__mapScriptCommand: "blocks<br><br>Indices into this terrain's map block list this command picks from. Stating this replaces groups instead of adding to them."
+  tip_blocks__mapScriptCommand: "blocks<br><br>Map blocks this command picks from when generating the map."
   tip_freqs__mapScriptCommand: "freqs<br><br>Relative pick weights, one per stated groups or blocks entry. Default 1."
   tip_maxUses__mapScriptCommand: "maxUses<br><br>Pick caps, one per stated groups or blocks entry. -1 means unlimited."
   tip_rects__mapScriptCommand: "rects<br><br>Areas where this command may place, as [x, y, w, h] in 10-tile block units. Empty means the whole map."

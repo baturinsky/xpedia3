@@ -6,7 +6,13 @@
  * is what is pinned here.
  */
 
-import { formatDelay, formatMinutes, formatSeconds, waveDelay } from "../.gen/timing.mjs";
+import {
+  eventDelay,
+  formatDelay,
+  formatMinutes,
+  formatSeconds,
+  waveDelay,
+} from "../.gen/timing.mjs";
 import { eq, report } from "../helpers/check.mjs";
 
 // --- minutes to a readable span ---------------------------------------------
@@ -48,5 +54,20 @@ eq(formatDelay({ min: 30, max: 30 }), "30 min", "a fixed delay is one number");
 eq(formatDelay({ min: 450, max: 1350 }), "7.5–23 h", "a range inside one unit keeps the unit once");
 // Two units are not merged: "12 h–3 d" is clearer than "0.5 d–3 d"
 eq(formatDelay({ min: 720, max: 4320 }), "12 h–3 d", "a range across units spells both");
+
+// --- an event's timer, one rolled countdown ---------------------------------
+// `(timer + rand(0, timerRandom)) / 30 * 30` floored to half-hours, at least
+// an hour: the sum is the upper edge, not a second delay
+eq(eventDelay(60, 43400), { min: 60, max: 43440 }, "the Russia armaments range");
+eq(eventDelay(3200, 1200), { min: 3180, max: 4380 }, "engine defaults example");
+eq(eventDelay(65, 100), { min: 60, max: 150 }, "non-multiple of 30 floors both ends");
+eq(eventDelay(45, 0), { min: 60, max: 60 }, "less than an hour clamps to an hour");
+eq(eventDelay(undefined, undefined), { min: 60, max: 60 }, "engine defaults are 30 and 0");
+eq(eventDelay(undefined, 1200), { min: 60, max: 1230 }, "missing timer uses the default");
+eq(eventDelay(1800, 0), { min: 1800, max: 1800 }, "a fixed timer is one number");
+eq(eventDelay(-1, 0), undefined, "a negative timer is not a duration");
+eq(eventDelay("soon", 0), undefined, "text is not a duration");
+eq(formatDelay(eventDelay(60, 43400)), "1 h–30 d", "the large range spells both units");
+eq(formatDelay(eventDelay(3200, 1200)), "2–3 d", "a range inside days shares the unit");
 
 report();

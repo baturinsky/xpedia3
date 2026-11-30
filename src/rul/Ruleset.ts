@@ -499,6 +499,20 @@ export default class Ruleset {
    * so `combineModRuls` cannot file it — see `parseRuls`.
    */
   alienItemLevels: number[][] = [];
+  /**
+   * The global per-difficulty tables: file-root arrays indexed by difficulty
+   * (0 Beginner .. 4 Superhuman), plus the `difficultyCoefficientOverrides`
+   * settings, also per difficulty. Like `alienItemLevels` they are read from
+   * the mods rather than `this.raw`, where the merge drops bare arrays.
+   * The last mod that states a key wins, the way the engine's `tryRead`
+   * replaces the whole table.
+   */
+  difficultyData: {
+    arrays: { [key: string]: number[] };
+    overrides: { [key: string]: number[] };
+    starting?: number;
+    demigod?: boolean;
+  } = { arrays: {}, overrides: {} };
   ufos: { [key: string]: Entry } = {};
   /**
    * Globe texture id -> the site deployments that texture can roll.
@@ -1107,6 +1121,47 @@ export default class Ruleset {
       }
     }
 
+    // The global per-difficulty tables, read from the mods for the same
+    // reason as `alienItemLevels`. `startingDifficulty` and
+    // `difficultyDemigod` are scalars, so they ride along: they say which
+    // difficulty a new game starts at and whether demigod rules apply.
+    const difficultyArrays = [
+      "difficultyCoefficient",
+      "aimAndArmorMultipliers",
+      "aimMultipliers",
+      "armorMultipliers",
+      "armorMultipliersAbs",
+      "sellPriceCoefficient",
+      "buyPriceCoefficient",
+      "difficultyBasedRetaliationDelay",
+    ];
+    this.difficultyData = { arrays: {}, overrides: {} };
+    for (const mod of mods) {
+      for (const file of mod.rul) {
+        const node = file as YamlObject | undefined;
+        if (node == null || typeof node !== "object") continue;
+        for (const key of difficultyArrays) {
+          const declared = node[key];
+          if (!Array.isArray(declared)) continue;
+          const values = declared.map(Number).filter((n) => Number.isFinite(n));
+          if (values.length > 0) this.difficultyData.arrays[key] = values;
+        }
+        const overrides = node.difficultyCoefficientOverrides;
+        if (overrides != null && typeof overrides === "object" && !Array.isArray(overrides)) {
+          for (const [key, declared] of Object.entries(overrides as YamlObject)) {
+            if (!Array.isArray(declared)) continue;
+            const values = declared.map(Number).filter((n) => Number.isFinite(n));
+            if (values.length > 0) this.difficultyData.overrides[key] = values;
+          }
+        }
+        const starting = node.startingDifficulty;
+        if (starting != null && Number.isFinite(Number(starting)))
+          this.difficultyData.starting = Number(starting);
+        const demigod = node.difficultyDemigod;
+        if (typeof demigod === "boolean") this.difficultyData.demigod = demigod;
+      }
+    }
+
     // `raceWeights` is merged per month and per race by the engine, not
     // replaced by the last mod that states it: `RuleAlienMission::load` folds
     // every layer's table into the distribution the earlier layers built, and
@@ -1447,6 +1502,99 @@ export default class Ruleset {
         };
       }
     }
+
+    // Stun: `STR_DAMAGE_STUN` (DT 6) doubles as the stun summary page. Besides
+    // the weapons that deal it (`dealingItems`) and the `ITEM_RESIST_TYPE_6`
+    // gear (`resistItems`, built above), it carries every weapon whose
+    // effective stun multiplier differs from the engine default 0.25 — the
+    // stun/smoke types default to 1.0 and incendiary to 0, and a pack's
+    // `damageTypes:` list or an item's `damageAlter`/`meleeAlter` `ToStun`
+    // overrides the default — split above/below, plus the gear that removes or
+    // prevents stun. Created when the pack has any of it, so the page always
+    // exists for a stun-touched pack.
+    const ENGINE_DEFAULT_STUN = 0.25;
+    const stun = (): DamageType =>
+      (this.damageTypes.STR_DAMAGE_STUN ??= new DamageType({ uid: "STR_DAMAGE_STUN" }));
+    const engineStunDefault = (idx: number): number =>
+      idx === 6 || idx === 9 ? 1.0 : idx === 2 ? 0.0 : ENGINE_DEFAULT_STUN;
+    // Flattens a recovery formula the way `SpecialBonus` prints it, as one
+    // readable string: flat terms as numbers, stat terms as `stat×weight`.
+    const flattenBonus = (bonus: { [stat: string]: number | number[] }): string => {
+      const terms: { text: string; negative: boolean }[] = [];
+      for (const [stat, v] of Object.entries(bonus)) {
+        for (const [power, n] of (Array.isArray(v) ? v : [v]).entries()) {
+          if (n === 0) continue;
+          const a = Math.abs(n);
+          terms.push({
+            text:
+              stat === "flatHundred"
+                ? `${a * 100}`
+                : stat === "flatOne"
+                  ? `${a}`
+                  : `${stat}×${a}${power > 0 ? `^${power + 1}` : ""}`,
+            negative: n < 0,
+          });
+        }
+      }
+      return terms
+        .map((t, i) =>
+          i === 0 ? (t.negative ? `−${t.text}` : t.text) : `${t.negative ? "−" : "+"} ${t.text}`,
+        )
+        .join(" ");
+    };
+
+    const boost: [string, number][] = [];
+    const reduced: [string, number][] = [];
+    for (const item of Object.values(this.items)) {
+      const explicit = item.damageAlter?.ToStun ?? item.meleeAlter?.ToStun;
+      const idx =
+        damageTypeIndex(item.damageAlter?.ResistType ?? item.meleeAlter?.ResistType) ??
+        damageTypeIndex(item.damageType ?? 3);
+      if (idx == null) continue;
+      // A pack's own `damageTypes:` list may restate a type's default
+      const declared = (this.damageTypes[damageTypes[idx]] as DamageType | undefined)?.ToStun;
+      const effective =
+        typeof explicit === "number"
+          ? explicit
+          : typeof declared === "number"
+            ? declared
+            : engineStunDefault(idx);
+      if (effective > ENGINE_DEFAULT_STUN) boost.push([item.uid, effective]);
+      else if (effective < ENGINE_DEFAULT_STUN) reduced.push([item.uid, effective]);
+
+      if (typeof item.stunRecovery === "number" && item.stunRecovery > 0) {
+        const t = stun();
+        t.stunRecoveryItems = {
+          ...(t.stunRecoveryItems ?? {}),
+          [item.uid]: `${item.stunRecovery}`,
+        };
+      }
+    }
+    const pct = (n: number) => `${Math.round(n * 10000) / 100}%`;
+    if (boost.length) {
+      boost.sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+      stun().stunBoostItems = Object.fromEntries(boost.map(([id, v]) => [id, pct(v)]));
+    }
+    if (reduced.length) {
+      reduced.sort((a, b) => a[1] - b[1] || a[0].localeCompare(b[0]));
+      stun().stunReducedItems = Object.fromEntries(reduced.map(([id, v]) => [id, pct(v)]));
+    }
+
+    for (const armor of Object.values(this.armors)) {
+      if (armor.painImmune === true) {
+        const t = stun();
+        t.stunImmuneArmors = [...(t.stunImmuneArmors ?? []), armor.uid];
+      }
+      const regen = armor.recovery?.stun;
+      if (regen != null) {
+        const text = flattenBonus(regen as { [stat: string]: number | number[] });
+        if (text) {
+          const t = stun();
+          t.stunRegenArmors = { ...(t.stunRegenArmors ?? {}), [armor.uid]: text };
+        }
+      }
+    }
+
     crosslink(this.commendations, "damageTypes", this.damageTypes, "commendations");
 
     // An enviro effect deals its conditions' damage through the weapon or ammo
@@ -1623,6 +1771,20 @@ export default class Ruleset {
     crosslink(this.soldierTransformation, "requires", this.research, "transformations");
 
     if (rul.attacks?.length > 0) new Section("ATTACKS", true);
+
+    // The difficulties page exists when the pack states any per-difficulty
+    // table or gates any script by difficulty: a pack with neither has no
+    // mechanical difference to show, and an empty category would be noise.
+    const gatedByDifficulty = [
+      ...Object.values(this.eventScripts ?? {}),
+      ...Object.values(this.missionScripts ?? {}),
+    ].some((s) => s.minDifficulty != null || s.maxDifficulty != null);
+    if (
+      Object.keys(this.difficultyData.arrays).length > 0 ||
+      Object.keys(this.difficultyData.overrides).length > 0 ||
+      gatedByDifficulty
+    )
+      new Section("DIFFICULTIES", true);
 
     const all: { [option: string]: string[] } = {
       Armors: Object.values(this.armors)

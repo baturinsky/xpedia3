@@ -43,7 +43,49 @@ ru:
   "Pedia sections": Разделы
   Categories: Категории
   Export: Экспорт
+  exportXpediaWithPack: "Экспорт XPedia с включённым %s"
+  downloadXpediaWithoutModpack: Скачать XPedia без модпака
   HOME: ГЛАВНАЯ
+  DIFFICULTIES: Сложности
+  Difficulty: Сложность
+  STR_1_BEGINNER: Начинающий
+  STR_2_EXPERIENCED: Опытный
+  STR_3_VETERAN: Ветеран
+  STR_4_GENIUS: Гений
+  STR_5_SUPERHUMAN: Сверхчеловеческий
+  difficultyCoefficient: Коэффициент сложности
+  explain_difficultyCoefficient: "Общий масштабирующий коэффициент жёстко заданных в игре формул сложности: порог месячной оценки, скорости отрыва и огня НЛО, шансы ответного удара, подачи инопланетян к кораблю и агрессивности ИИ. Чем больше — тем сложнее; отрицательное значение проще ванильной базы."
+  aimAndArmorMultipliers: Множители точности и брони
+  explain_aimAndArmorMultipliers: "И точность стрельбы, и броня инопланетян умножаются на это значение: 1.0 — норма, меньше 1.0 — инопланетяне стреляют хуже и слабее переносят урон."
+  aimMultipliers: Множители точности
+  explain_aimMultipliers: "Только точность стрельбы инопланетян, умножается на это значение: 1.0 — норма."
+  armorMultipliers: Множители брони
+  explain_armorMultipliers: "Только броня инопланетян, умножается на это значение: 1.0 — норма."
+  armorMultipliersAbs: Множители брони (абсолютные)
+  explain_armorMultipliersAbs: "Плоский бонус к броне инопланетян: прибавляется к умноженной броне, а не умножает её."
+  sellPriceCoefficient: Коэффициент цены продажи
+  explain_sellPriceCoefficient: "Процент от обычной цены продажи, которую платит игра: 100 — норма, выше 100 (лёгкие уровни) платит больше."
+  buyPriceCoefficient: Коэффициент цены покупки
+  explain_buyPriceCoefficient: "Процент от обычной цены покупки, которую вы платите: 100 — норма, выше 100 на более сложных уровнях платите больше."
+  difficultyBasedRetaliationDelay: Задержка ответной реакции
+  explain_difficultyBasedRetaliationDelay: "Месяцев игрового времени до того, как ответные миссии вообще смогут сработать."
+  monthlyRatingThresholds: Пороги месячной оценки
+  explain_monthlyRatingThresholds: "Заменяет порог месячной оценки для каждой сложности (по умолчанию: defeatScore + 100 × difficultyCoefficient)."
+  ufoFiringRateCoefficients: Коэффициенты скорости огня НЛО
+  explain_ufoFiringRateCoefficients: "Заменяет масштабирование обратного отсчёта огня НЛО для каждой сложности (по умолчанию: weaponReload − 2 × difficultyCoefficient)."
+  ufoEscapeCountdownCoefficients: Коэффициенты отсчёта отрыва НЛО
+  explain_ufoEscapeCountdownCoefficients: "Заменяет масштабирование обратного отсчёта отрыва НЛО для каждой сложности (по умолчанию: breakOffTime + rand − 30 × difficultyCoefficient)."
+  retaliationTriggerOdds: Шансы срабатывания ответной реакции
+  explain_retaliationTriggerOdds: "Заменяет шансы срабатывания ответной реакции для каждой сложности (по умолчанию: 100 − (4 × (24 − difficultyCoefficient) − aggression))."
+  retaliationBaseRegionOdds: Шансы региона ответной реакции
+  explain_retaliationBaseRegionOdds: "Заменяет шансы региона, куда бьёт ответная реакция, для каждой сложности (по умолчанию: 50 − 6 × difficultyCoefficient)."
+  aliensFacingCraftOdds: Шансы инопланетян к кораблю
+  explain_aliensFacingCraftOdds: "Заменяет шанс, что инопланетяне начинают лицом к кораблю, для каждой сложности (по умолчанию: 20 × difficultyCoefficient)."
+  explain_difficultyOverride: "Заменяет жёстко заданную формулу сложности для каждой сложности своими значениями."
+  startingDifficulty: Стартовая сложность
+  Entry: Запись
+  eventScripts: Скрипты событий
+  missionScripts: Скрипты миссий
   STR_NOT_AVAILABLE: ПРОЧЕЕ
 
   tip_accel: "accel<br><br>Определяет скорость, с которой судно попытается выйти
@@ -724,8 +766,20 @@ ru:
     медицинского предмета.
   tip_strengthApplied: strengthApplied<br><br>Значение силы бойца прибавляется к
     урону от этого оружия.
+  tip_stunBoostItems: stunBoostItems<br><br>Предметы, у которых множитель
+    оглушения выше значения по умолчанию 0.25, с указанием множителя,
+    применяемого к их урону.
+  tip_stunImmuneArmors: stunImmuneArmors<br><br>Броня, носитель которой иммунен
+    к оглушающему урону (`painImmune`).
   tip_stunRecovery: stunRecovery<br><br>Объем оглушения, устраняемого при каждом
     использовании стимулятора.
+  tip_stunRecoveryItems: stunRecoveryItems<br><br>Предметы, устраняющие
+    оглушение при каждом использовании, с указанием устраняемого объёма.
+  tip_stunReducedItems: stunReducedItems<br><br>Предметы, у которых множитель
+    оглушения ниже значения по умолчанию 0.25, с указанием множителя,
+    применяемого к их урону.
+  tip_stunRegenArmors: stunRegenArmors<br><br>Броня, восстанавливающая
+    оглушение каждый ход, с указанием формулы восстановления.
   tip_supportedInventorySections: supportedInventorySections<br><br>Список ячеек
     инвентаря, в которые можно положить этот предмет.
   tip_throwMultiplier: throwMultiplier<br><br>Формула (сумма слагаемых),

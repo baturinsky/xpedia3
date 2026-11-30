@@ -414,6 +414,42 @@ export async function renderPage(
 }
 
 /**
+ * The page text for XPedia itself, without any modpack payload.
+ *
+ * The same shell `renderPage` wraps a pack in, minus the `window.xpedia`
+ * script: opened on its own, `main.ts` finds no inline pack and falls back
+ * to the builtin mods, which is exactly the no-modpack pedia the landing
+ * page's bare download hands out.
+ */
+export function renderBarePage(shell: AppShell) {
+  const { scripts, styles } = shell;
+  const title = `XPedia ${xpediaVersion()}`;
+  const description = "Offline reference for an OpenXCom modpack";
+  return `<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="${escapeHtml(description)}" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="${escapeHtml(title)}" />
+  <meta property="og:description" content="${escapeHtml(description)}" />
+  <meta name="twitter:card" content="summary" />
+  <title>${escapeHtml(title)}</title>
+  <link rel="icon" href="${favicon}" />
+  ${styles.map((css) => `<style>${css}</style>`).join("\n  ")}
+  ${scripts.map((js) => `<script ${js.attrs}>${js.content}</script>`).join("\n  ")}
+</head>
+
+<body>
+
+</body>
+
+</html>`;
+}
+
+/**
  * Plain text of an article body, cut to a preview excerpt.
  *
  * Article text is markup — headings, lists, line breaks — and a preview card

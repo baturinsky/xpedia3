@@ -1829,7 +1829,7 @@ export function RegionMapArticle({ region }: { region: Region }) {
           <ul>
             {paths.map((path) => (
               <li key={path.uid}>
-                <a href={pageFor(path.uid) ?? undefined}>{path.uid}</a>
+                <a href={pageFor(path.uid) ?? undefined}>{rul.tr(path.uid)}</a>
                 <span className="world-map-count">{(path.waypoints ?? []).length}</span>
               </li>
             ))}
@@ -1846,7 +1846,7 @@ export function RegionMapArticle({ region }: { region: Region }) {
             <ul>
               {shown.map((entry) => (
                 <li key={entry.mission}>
-                  <a href={pageFor(entry.mission) ?? undefined}>{entry.mission}</a>
+                  <a href={pageFor(entry.mission) ?? undefined}>{rul.tr(entry.mission)}</a>
                   {/* The count is the whole point of the list: "only here" reads very
                 differently from "one of a hundred and seventy regions" */}
                   <span className="region-mission-count">

@@ -9,7 +9,7 @@ import {
   useState,
 } from "react";
 import type { Article } from "../rul/Article";
-import type { Entry } from "../rul/Entry";
+import type { DamageType, Entry } from "../rul/Entry";
 import {
   battleStats,
   damageTypes,
@@ -30,6 +30,7 @@ import CraftWeaponComponent from "./CraftWeaponComponent";
 import { BaseService, Img, LinksPage, type SectionRow, SectionTable } from "./components";
 import DeploymentComponent from "./DeploymentDataComponent";
 import { environmentalConditions } from "./EnviroConditionsComponent";
+import EventComponent from "./EventComponent";
 import EventScriptComponent from "./EventScriptComponent";
 import FacilityComponent from "./FacilityComponent";
 import { InventoryGrid } from "./InventoryGrid";
@@ -360,9 +361,7 @@ const renderers: { [collection: string]: ArticleComponentRenderer | TableConfig 
   items: ItemComponent,
   research: ResearchComponent,
   stats: {},
-  damageTypes: {
-    sort: { first: ["dealingItems", "resistItems", "commendations", "enviroEffects"] },
-  },
+  damageTypes: DamageTypeComponent,
   countries: CountriesComponent,
   commendations: CommendationComponent,
   baseServices: BaseService,
@@ -395,7 +394,7 @@ const renderers: { [collection: string]: ArticleComponentRenderer | TableConfig 
       commands: mapScriptCommands,
     },
   },
-  events: {},
+  events: EventComponent,
   eventScripts: EventScriptComponent,
   inventorySections: InventorySectionComponent,
 };
@@ -624,6 +623,8 @@ function specialArticleBody() {
 
   if (id === "CONDITIONS") return <Conditions conditions={rul.startingConditions[id]} />;
 
+  if (id === "DIFFICULTIES") return <DifficultiesTable />;
+
   return null;
 }
 
@@ -794,6 +795,320 @@ function ServicesTable({ query = null as string | null }) {
         })}
       </tbody>
     </table>
+  );
+}
+
+/** The five difficulties, in the engine's order */
+const difficultyNameKeys = [
+  "STR_1_BEGINNER",
+  "STR_2_EXPERIENCED",
+  "STR_3_VETERAN",
+  "STR_4_GENIUS",
+  "STR_5_SUPERHUMAN",
+];
+
+/**
+ * One difficulty's name as a link-less label. The keys are the game's own
+ * (`STR_1_BEGINNER` and friends): a pack without them falls back to the
+ * humanised key, which still reads as the name.
+ */
+function DifficultyName({ index }: { index: number }) {
+  return <Tr text={difficultyNameKeys[index]} />;
+}
+
+/**
+ * What each per-difficulty table states, as a language key. A key with no
+ * entry here is a pack's own override setting: its explanation says so rather
+ * than inventing a meaning for a name the pedia does not know.
+ */
+const difficultyExplanations: { [key: string]: string } = {
+  difficultyCoefficient: "explain_difficultyCoefficient",
+  aimAndArmorMultipliers: "explain_aimAndArmorMultipliers",
+  aimMultipliers: "explain_aimMultipliers",
+  armorMultipliers: "explain_armorMultipliers",
+  armorMultipliersAbs: "explain_armorMultipliersAbs",
+  sellPriceCoefficient: "explain_sellPriceCoefficient",
+  buyPriceCoefficient: "explain_buyPriceCoefficient",
+  difficultyBasedRetaliationDelay: "explain_difficultyBasedRetaliationDelay",
+  monthlyRatingThresholds: "explain_monthlyRatingThresholds",
+  ufoFiringRateCoefficients: "explain_ufoFiringRateCoefficients",
+  ufoEscapeCountdownCoefficients: "explain_ufoEscapeCountdownCoefficients",
+  retaliationTriggerOdds: "explain_retaliationTriggerOdds",
+  retaliationBaseRegionOdds: "explain_retaliationBaseRegionOdds",
+  aliensFacingCraftOdds: "explain_aliensFacingCraftOdds",
+};
+
+/**
+ * A damage type's page. Every field here is essentially a list of references
+ * (plain, or with a value), so instead of a two-column table the page is a
+ * sequence of title-list paragraphs, the way the difficulties page lists its
+ * gated scripts. Stun-regenerating armors are grouped by their exact formula,
+ * the biggest group first, ties by formula text.
+ */
+function DamageTypeComponent({ entry }: { entry: DamageType }) {
+  const order = [
+    "commendations",
+    "resistItems",
+    "stunRecoveryItems",
+    "dealingItems",
+    "stunBoostItems",
+    "stunReducedItems",
+    "stunImmuneArmors",
+    "enviroEffects",
+  ];
+
+  const links = (ids: string[], values?: { [id: string]: string }) => (
+    <>
+      {ids.map((id, i) => (
+        <Fragment key={id}>
+          {i > 0 && ", "}
+          <a href={`##${id}`}>
+            <Tr text={id} />
+          </a>
+          {values?.[id] != null && (
+            <>
+              {" "}
+              <Val of={values[id]} />
+            </>
+          )}
+        </Fragment>
+      ))}
+    </>
+  );
+
+  const listParagraph = (field: string) => {
+    const value = entry[field as keyof DamageType] as
+      | string[]
+      | { [id: string]: string }
+      | undefined;
+    if (value == null) return null;
+    if (Array.isArray(value)) {
+      if (!value.length) return null;
+      return (
+        <p key={field}>
+          <Tr text={field} />: {links(value)}
+        </p>
+      );
+    }
+    const ids = Object.keys(value);
+    if (!ids.length) return null;
+    return (
+      <p key={field}>
+        <Tr text={field} />: {links(ids, value)}
+      </p>
+    );
+  };
+
+  // Stun-regenerating armors: one sublist per exact formula, biggest first.
+  const regenGroups: { formula: string; armors: string[] }[] = [];
+  if (entry.stunRegenArmors != null && Object.keys(entry.stunRegenArmors).length) {
+    const byFormula = new Map<string, string[]>();
+    for (const [armor, formula] of Object.entries(entry.stunRegenArmors)) {
+      byFormula.set(formula, [...(byFormula.get(formula) ?? []), armor]);
+    }
+    regenGroups.push(
+      ...[...byFormula.entries()].map(([formula, armors]) => ({
+        formula,
+        armors: armors.sort((a, b) => a.localeCompare(b)),
+      })),
+    );
+    regenGroups.sort(
+      (a, b) => b.armors.length - a.armors.length || a.formula.localeCompare(b.formula),
+    );
+  }
+
+  // Anything else a `damageTypes:` block stated (e.g. its `ToStun`) still
+  // shows, the way the old table showed every own key.
+  const known = new Set([...order, "stunRegenArmors"]);
+  const rest = Object.keys(entry).filter((key) => !known.has(key));
+
+  return (
+    <>
+      {order.map((field) => listParagraph(field))}
+      {regenGroups.length > 0 && (
+        <>
+          <p>
+            <Tr text="stunRegenArmors" />
+          </p>
+          {regenGroups.map((group) => (
+            <p key={group.formula} className="stun-regen-formula">
+              <Val of={group.formula} />: {links(group.armors)}
+            </p>
+          ))}
+        </>
+      )}
+      {rest.map((field) => (
+        <p key={field}>
+          <Tr text={field} />: <Val of={entry[field as keyof DamageType]} />
+        </p>
+      ))}
+    </>
+  );
+}
+
+/**
+ * The `DIFFICULTIES` category page: a plain transposed table of the pack's
+ * per-difficulty globals — difficulties as columns under their numbers, each
+ * multiplier as a row with its meaning written underneath — then every script
+ * gated by a difficulty window, grouped by window as paragraphs.
+ *
+ * A plain `<table>`, not `SectionTable`: this is a section page with no entry
+ * collection of its own, and the rows are the pack's multipliers rather than
+ * sortable entries.
+ */
+function DifficultiesTable() {
+  if (!rul?.difficultyData) return null;
+  const data = rul.difficultyData;
+
+  // Rows in a fixed order so the table reads the same for every pack; a row
+  // appears only when some mod states its array. Override settings follow,
+  // sorted by name.
+  const arrayOrder = [
+    "difficultyCoefficient",
+    "aimAndArmorMultipliers",
+    "aimMultipliers",
+    "armorMultipliers",
+    "armorMultipliersAbs",
+    "sellPriceCoefficient",
+    "buyPriceCoefficient",
+    "difficultyBasedRetaliationDelay",
+  ];
+  const arrayKeys = arrayOrder.filter((key) => data.arrays[key]?.length);
+  const overrideKeys = Object.keys(data.overrides).filter((key) => data.overrides[key]?.length);
+  const rows = [...arrayKeys, ...overrideKeys.sort()];
+  const valuesOf = (key: string) => data.arrays[key] ?? data.overrides[key] ?? [];
+
+  // The engine always has five difficulties; a pack stating fewer still
+  // has five columns, with the missing values blank.
+  const columnCount = Math.max(5, ...rows.map((key) => valuesOf(key).length));
+
+  // Scripts that only apply inside a difficulty window. A script stating
+  // neither bound applies at every difficulty, so it is not gated. Grouped
+  // by window (start, then end), entries within a window by collection, id.
+  type Gated = { min: number; max: number; uid: string; collection: string };
+  const gated: Gated[] = [];
+  const collect = (entries: { [key: string]: Entry }, collection: string) => {
+    for (const entry of Object.values(entries ?? {})) {
+      const min = entry.minDifficulty as number | undefined;
+      const max = entry.maxDifficulty as number | undefined;
+      if (min == null && max == null) continue;
+      gated.push({
+        min: min ?? 0,
+        max: max ?? 4,
+        uid: String(entry.uid),
+        collection,
+      });
+    }
+  };
+  collect(rul.eventScripts ?? {}, "eventScripts");
+  collect(rul.missionScripts ?? {}, "missionScripts");
+  gated.sort(
+    (a, b) =>
+      a.min - b.min ||
+      a.max - b.max ||
+      a.collection.localeCompare(b.collection) ||
+      a.uid.localeCompare(b.uid),
+  );
+  const windows = gated.filter(
+    (g, i) => i === 0 || g.min !== gated[i - 1].min || g.max !== gated[i - 1].max,
+  );
+
+  return (
+    <>
+      {data.starting != null && (
+        <p>
+          <Tr text="startingDifficulty" />: <DifficultyName index={data.starting} />
+        </p>
+      )}
+
+      {rows.length > 0 && (
+        <table className="main-table difficulties">
+          <thead>
+            <tr className="table-header">
+              <td></td>
+              {Array.from({ length: columnCount }, (_, index) => (
+                <td key={difficultyNameKeys[index] ?? index}>
+                  <b>{index}</b>
+                </td>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <Tr text="Difficulty" />
+              </td>
+              {Array.from({ length: columnCount }, (_, index) => (
+                <td key={difficultyNameKeys[index] ?? `${index}`}>
+                  <DifficultyName index={index} />
+                </td>
+              ))}
+            </tr>
+            {rows.map((key) => (
+              <Fragment key={key}>
+                <tr>
+                  <td>
+                    <Tr text={key} />
+                  </td>
+                  {Array.from({ length: columnCount }, (_, index) => (
+                    <td key={difficultyNameKeys[index] ?? `${key}-${index}`}>
+                      <Val of={valuesOf(key)[index]} />
+                    </td>
+                  ))}
+                </tr>
+                <tr className="difficulty-explanation">
+                  <td colSpan={columnCount + 1}>
+                    {difficultyExplanations[key] ? (
+                      <Tr text={difficultyExplanations[key]} />
+                    ) : (
+                      <Tr text="explain_difficultyOverride" />
+                    )}
+                  </td>
+                </tr>
+              </Fragment>
+            ))}
+          </tbody>
+        </table>
+      )}
+
+      {windows.map((w) => {
+        const inWindow = gated.filter((g) => g.min === w.min && g.max === w.max);
+        const line = (collection: string) => {
+          const entries = inWindow.filter((g) => g.collection === collection);
+          if (!entries.length) return null;
+          return (
+            <p key={collection}>
+              <Tr text={collection} />:{" "}
+              {entries.map((g, i) => (
+                <Fragment key={g.uid}>
+                  {i > 0 && ", "}
+                  <a href={`##${g.uid}`}>
+                    <Tr text={g.uid} />
+                  </a>
+                </Fragment>
+              ))}
+            </p>
+          );
+        };
+        return (
+          <div key={`${w.min}-${w.max}`}>
+            <h4>
+              Difficulty {w.min}
+              {w.max !== w.min && `-${w.max}`} (<DifficultyName index={w.min} />
+              {w.max !== w.min && (
+                <>
+                  {" "}
+                  .. <DifficultyName index={w.max} />
+                </>
+              )}
+              )
+            </h4>
+            {line("eventScripts")}
+            {line("missionScripts")}
+          </div>
+        );
+      })}
+    </>
   );
 }
 

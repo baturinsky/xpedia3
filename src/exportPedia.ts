@@ -12,6 +12,7 @@ import {
   onlyTranslated,
   prepareRul,
   referencedPaths,
+  renderBarePage,
   renderPage,
   type TagCopy,
   zipFiles,
@@ -536,6 +537,16 @@ export async function exportPedia(options: ExportOptions): Promise<ExportResult>
     .join(" and ");
   report(`Exported ${name}.zip${contents ? ` with ${contents}` : ""}`, 1);
   return { name: `${name}.zip`, data: new Blob([zipped], { type: "application/zip" }) };
+}
+
+/**
+ * The no-modpack pedia as a single HTML file: the app shell with no
+ * `window.xpedia` payload, so opening it boots the builtin mods alone.
+ * Always one file, always named `xpedia.html`.
+ */
+export async function exportBareXpedia(): Promise<ExportResult> {
+  const html = renderBarePage(await readAppAssets());
+  return { name: "xpedia.html", data: new Blob([html], { type: "text/html" }) };
 }
 
 /** Languages provided by the shown pack, for the dialog checkboxes */

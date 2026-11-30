@@ -58,4 +58,105 @@ eq(
   "no resist gear, no resistItems",
 );
 
+/**
+ * STUN: `STR_DAMAGE_STUN` is also the stun summary page. Weapons whose
+ * effective stun multiplier differs from the 0.25 engine default split into
+ * `stunBoostItems` (above) and `stunReducedItems` (below) — the stun and smoke
+ * types default to 1.0, incendiary to 0, a `damageTypes:` entry restates the
+ * default, and `damageAlter`/`meleeAlter` `ToStun` overrides it per item.
+ * The reducers split into `stunRecoveryItems`, `stunImmuneArmors` and
+ * `stunRegenArmors`.
+ */
+const stunPack = await testPack({
+  rul: [
+    "damageTypes:",
+    "  - type: STR_DAMAGE_LASER_BEAM",
+    "    ToStun: 0.5",
+    "items:",
+    "  - type: STR_STUN_ROD",
+    "    damageType: 6",
+    "  - type: STR_SMOKE_GRENADE",
+    "    damageType: 9",
+    "  - type: STR_FLAME_THROWER",
+    "    damageType: 2",
+    "  - type: STR_GUN",
+    "    damageType: 4",
+    "  - type: STR_HE_ROUNDS",
+    "    damageType: 3",
+    "    damageAlter:",
+    "      ToStun: 0.5",
+    "  - type: STR_LAZY_ROUNDS",
+    "    damageType: 3",
+    "    damageAlter:",
+    "      ToStun: 0.1",
+    "  - type: STR_MAIL_ROUNDS",
+    "    damageType: 3",
+    "    damageAlter:",
+    "      ToStun: 0.25",
+    "  - type: STR_CLUB",
+    "    damageType: 7",
+    "    meleeAlter:",
+    "      ToStun: 2",
+    "  - type: STR_MEDIKIT",
+    "    stunRecovery: 25",
+    "  - type: STR_PLACEBO",
+    "    stunRecovery: 0",
+    "armors:",
+    "  - type: STR_BONE_ARMOR",
+    "    painImmune: true",
+    "  - type: STR_CLOTH_ARMOR",
+    "    painImmune: false",
+    "    recovery:",
+    "      stun:",
+    "        flatOne: 4",
+    "  - type: STR_JELLY_ARMOR",
+    "    recovery:",
+    "      stun:",
+    "        flatHundred: 0.5",
+    "",
+  ].join("\n"),
+});
+
+const stunPage = stunPack.damageTypes?.STR_DAMAGE_STUN;
+eq(
+  stunPage?.stunBoostItems,
+  {
+    STR_CLUB: "200%",
+    STR_SMOKE_GRENADE: "100%",
+    STR_STUN_ROD: "100%",
+    STR_GUN: "50%",
+    STR_HE_ROUNDS: "50%",
+  },
+  "stunBoostItems: type defaults, a `damageTypes:` restatement and per-item overrides, highest first",
+);
+eq(
+  stunPage?.stunReducedItems,
+  { STR_FLAME_THROWER: "0%", STR_LAZY_ROUNDS: "10%" },
+  "stunReducedItems: the incendiary default and a reduced explicit override, lowest first",
+);
+eq(
+  stunPage?.stunRecoveryItems,
+  { STR_MEDIKIT: "25" },
+  "stunRecoveryItems: only a positive stunRecovery counts",
+);
+eq(stunPage?.stunImmuneArmors, ["STR_BONE_ARMOR"], "stunImmuneArmors: painImmune true only");
+eq(
+  stunPage?.stunRegenArmors,
+  { STR_CLOTH_ARMOR: "4", STR_JELLY_ARMOR: "50" },
+  "stunRegenArmors: flattened recovery.stun, flatOne and flatHundred",
+);
+eq(
+  stunPage?.dealingItems?.includes("STR_STUN_ROD"),
+  true,
+  "the stun page keeps the DT 6 weapons under dealingItems too",
+);
+
+// No stun anywhere: no STUN page is forced into existence.
+const dull = await testPack({ rul: "items:\n  - type: STR_GUN\n    damageType: 3\n" });
+eq(
+  dull.damageTypes?.STR_DAMAGE_STUN?.stunBoostItems ?? {},
+  {},
+  "a pack with no non-default stun has no boost list",
+);
+
 report();

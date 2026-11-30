@@ -56,6 +56,31 @@ export function waveDelay(timer: unknown): { min: number; max: number } | undefi
 }
 
 /**
+ * The wait a geoscape event's `timer` really produces, in minutes.
+ *
+ * `SavedGame::spawnEvent` turns the declared minutes into
+ * `(timer + rand(0, timerRandom)) / 30 * 30` with an inclusive generator and a
+ * floor of 60, so the stated `timer` is the lower edge and the sum with the
+ * random extra is the upper edge rather than two separate delays. The integer
+ * division the engine does first is repeated here so the range matches the
+ * game for a timer that is not a multiple of 30. A missing `timer` is the
+ * engine's default of 30 (`RuleEvent.cpp`) and a missing `timerRandom` its
+ * default of 0, so an event that states neither still has a delay to show.
+ */
+export function eventDelay(
+  timer: unknown,
+  timerRandom: unknown,
+): { min: number; max: number } | undefined {
+  const declared = timer == null ? 30 : Number(timer);
+  const extra = timerRandom == null ? 0 : Number(timerRandom);
+  if (!Number.isFinite(declared) || !Number.isFinite(extra) || declared < 0 || extra < 0)
+    return undefined;
+  const floored = Math.max(60, Math.floor(declared / 30) * 30);
+  const ceiling = Math.max(60, Math.floor((declared + extra) / 30) * 30);
+  return { min: floored, max: ceiling };
+}
+
+/**
  * `3–9 d`, or one number when the engine would not vary it.
  *
  * `null` means "not a duration at all": the only way that happens is a zero

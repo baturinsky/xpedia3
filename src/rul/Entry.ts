@@ -415,6 +415,8 @@ export class ScriptTag extends Entry {
 }
 
 export class MissionScript extends Entry {
+  minDifficulty?: number;
+  maxDifficulty?: number;
   researchTriggers?: { [id: string]: boolean };
   researchNeeded?: string[];
   researchForbidden?: string[];
@@ -459,6 +461,9 @@ export class Soldiers extends Entry {
 }
 
 export class EventEntry extends Entry {
+  /** Minutes before this event fires, with `timerRandom` minutes of extra roll */
+  declare timer?: number;
+  declare timerRandom?: number;
   constructor(raw: RawEntry) {
     super("events");
     this.from(raw);
@@ -652,6 +657,19 @@ export class DamageType extends Entry {
    *  `ITEM_RESIST_TYPE_<n>` tag script (see the item's Tags subtable), with the
    *  signed change and minimum each one grants */
   resistItems?: { [item: string]: string };
+  /** STUN only: items whose explicit `ToStun` (in `damageAlter`/`meleeAlter`)
+   *  is above the engine default 0.25, with their stun multiplier */
+  stunBoostItems?: { [item: string]: string };
+  /** STUN only: items whose explicit `ToStun` is below the engine default
+   *  0.25, with their stun multiplier */
+  stunReducedItems?: { [item: string]: string };
+  /** STUN only: items whose `stunRecovery` removes stun, with the amount */
+  stunRecoveryItems?: { [item: string]: string };
+  /** STUN only: armors with `painImmune: true`, immune to stun damage */
+  stunImmuneArmors?: string[];
+  /** STUN only: armors whose `recovery.stun` regenerates stun, as a flattened
+   *  bonus string */
+  stunRegenArmors?: { [armor: string]: string };
   commendations?: string[];
   enviroEffects?: string[];
 
@@ -1755,6 +1773,10 @@ export class Armor extends Entry {
   units?: string[];
   /** Stat modifiers the armor applies, e.g. `{ tu: -10 }` */
   stats?: { [stat: string]: number };
+  /** Whether the armor's wearer is immune to stun damage */
+  painImmune?: boolean;
+  /** Per-turn recovery by stat, e.g. `recovery: { stun: { flatOne: 4 } }` */
+  recovery?: { [stat: string]: BonusMap };
   /** Free-form pack tags (`ARMOR_ENERGY_SHIELD_CAPACITY` and the like) */
   tags?: { [tag: string]: number | string };
   /** Alternate UFOpaedia article the game opens for this armor */
@@ -1915,6 +1937,7 @@ export class Item extends Entry {
   categories?: string[];
   requiresBuy?: string[];
   commendations?: string[];
+  stunRecovery?: number;
   heldBy?: Set<string>;
   dropoff = 2;
   damageTypes?: number[];

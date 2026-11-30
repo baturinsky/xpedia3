@@ -11,7 +11,7 @@ import { ensureBuilt } from "../build.mjs";
 import { eq, ok, report } from "../helpers/check.mjs";
 
 await ensureBuilt();
-const { renderPage } = await import("../.gen/exportcore.mjs");
+const { renderBarePage, renderPage } = await import("../.gen/exportcore.mjs");
 
 const shell = { scripts: [], styles: [] };
 const processed = { mods: [], langs: { "en-US": {} }, resources: {} };
@@ -39,6 +39,19 @@ function payloadOf(html) {
   const payload = payloadOf(html);
   eq(payload.served, true, "a served page is marked as served");
   eq(payload.pack, "Pack.inline", "a served page is named like an export");
+}
+
+// The no-modpack page carries no payload at all: opened alone, the app finds
+// no inline pack and boots the builtin mods. It keeps the title and shell of
+// an export, without the pack name or the pack's suffix
+{
+  const html = renderBarePage({
+    scripts: [{ attrs: "", content: "/*app*/" }],
+    styles: ["/*css*/"],
+  });
+  eq(html.includes("window.xpedia"), false, "a bare page has no payload script");
+  ok(/<title>XPedia .+<\/title>/.test(html), "a bare page is titled for XPedia itself");
+  ok(html.includes("/*app*/") && html.includes("/*css*/"), "a bare page keeps the app shell");
 }
 
 report();

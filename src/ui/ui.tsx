@@ -33,7 +33,7 @@ import "react-data-grid/lib/styles.css";
 import "normalize.css";
 import "./didactGothic.css";
 import "./style.css";
-import { warmEstimate } from "../exportPedia";
+import { downloadExport, exportBareXpedia, warmEstimate } from "../exportPedia";
 import { inlineLanguageNames, inlineLanguagePacks, loadLanguagePack } from "../packSource";
 import { rul } from "../rul/Ruleset";
 import { ArticleComponent } from "./ArticleComponent";
@@ -159,29 +159,69 @@ function ExportButton() {
     addEventListener("xpedia:loaded", warmEstimate);
     return () => removeEventListener("xpedia:loaded", warmEstimate);
   }, []);
+  // The pack name as the navbar shows it (`packTitle`), not the archive
+  // filename the pack was uploaded under. The label carries a `%s` for it:
+  // `rul.tr` strips every `{...}` as game markup, so a `{0}` would never
+  // survive to be replaced.
+  const label =
+    rul?.tr("exportXpediaWithPack")?.replace("%s", packTitle()) ??
+    `Export XPedia with ${packTitle()} included`;
   return (
     <button
       type="button"
       className="export-button"
       onClick={() => update({ showExportDialog: true })}
     >
-      <Tr text="Export" />
+      {label}
     </button>
+  );
+}
+
+/**
+ * The no-modpack download: the same app, alone, with no pack in it.
+ *
+ * A plain click builds the bare page and downloads it as `xpedia.html`; the
+ * file boots the builtin mods on its own, so a reader who wants XPedia
+ * without hunting for a build elsewhere never has to leave this page.
+ */
+function BareDownloadButton() {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string>();
+  async function download() {
+    setBusy(true);
+    setError(undefined);
+    try {
+      downloadExport(await exportBareXpedia());
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <>
+      <button type="button" className="download-button" onClick={download} disabled={busy}>
+        <Tr text="downloadXpediaWithoutModpack" />
+      </button>
+      {error && <p className="export-error">{error}</p>}
+    </>
   );
 }
 
 export function LandingPage() {
   return (
     <>
-      {state.packName && rul && (
-        <>
-          <ModsList />
-          <ExportButton />
-        </>
-      )}
+      {state.packName && rul && <ModsList />}
       {/* Without a pack the builtin ruleset is still loaded, so its sections
         show too — the bare list, without the headings, below. */}
       {rul && <SectionsList />}
+
+      {state.packName && rul && (
+        <>
+          <ExportButton />
+          <BareDownloadButton />
+        </>
+      )}
 
       {/*<p className="modpack-hint">
       Drag and drop modpack files in zip or rar format anywhere on this page to add them.

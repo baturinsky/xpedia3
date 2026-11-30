@@ -1,7 +1,6 @@
 import type { JSX } from "react";
 import type { BonusMap, Commendation, ResolvedDeed } from "../rul/Entry";
 import { rul } from "../rul/Ruleset";
-import { withoutKeys } from "../util";
 import { RecoveryTable } from "./components";
 import MainTable from "./MainTable";
 import { Tr, Val } from "./Val";
@@ -126,6 +125,11 @@ export default function CommendationComponent({ entry }: { entry: Commendation }
             "damageTypes",
             "kcd",
             "killCriteria",
+            // `finalBonus` is the last stage's `soldierBonuses` entry, which
+            // the stage tables below already draw in full. Keeping it in the
+            // field serves `lastMeaningfulBonus` and the section table, but
+            // repeating it here would restate the final stage poorly.
+            "finalBonus",
           ],
         }}
         special={{
@@ -156,30 +160,6 @@ export default function CommendationComponent({ entry }: { entry: Commendation }
                   ))}
                 </span>
               ))
-            );
-          },
-          finalBonus: ({ val: prop }) => {
-            const bonus = prop as {
-              stats?: unknown;
-              recovery?: { [stat: string]: BonusMap };
-            } | null;
-            return (
-              <>
-                <Val of={withoutKeys(prop as object, ["stats", "recovery", "id"])} />
-                <br />
-                Stats: <Val of={bonus?.stats} />
-                {bonus?.recovery && (
-                  <>
-                    <br />
-                    Recover per turn:
-                    <table className="thin">
-                      <tbody>
-                        <RecoveryTable recovery={bonus.recovery} />
-                      </tbody>
-                    </table>
-                  </>
-                )}
-              </>
             );
           },
         }}
