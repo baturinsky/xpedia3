@@ -1,6 +1,6 @@
 import { damageTypes, rul } from "../rul/Ruleset";
 import type { TagRow } from "../rul/tagInterpretation";
-import { interpretTags } from "../rul/tagInterpretation";
+import { interpretTags, resistSlotPeers } from "../rul/tagInterpretation";
 import { Subheader } from "./components";
 import { Val } from "./Val";
 
@@ -62,8 +62,18 @@ const ScriptLinks = ({ tag }: { tag: string }) => {
  * the entry states no tags. A `rows` renderer, so it lands after the normal
  * rows like every other subtable.
  */
-export const TagsRows = ({ tags }: { tags?: Record<string, number | string> }) => {
+export const TagsRows = ({
+  tags,
+  currentId,
+}: {
+  tags?: Record<string, number | string>;
+  currentId?: string;
+}) => {
   const { rows, raw } = interpretTags(tags);
+  const slot =
+    typeof tags?.ITEM_RESIST_SLOT_INDEX === "number" ? tags.ITEM_RESIST_SLOT_INDEX : null;
+  const peers =
+    slot != null && currentId != null ? resistSlotPeers(rul.items ?? {}, slot, currentId) : [];
   if (rows.length === 0 && raw.length === 0) return null;
   return (
     <>
@@ -74,13 +84,23 @@ export const TagsRows = ({ tags }: { tags?: Record<string, number | string> }) =
             <TagLabel row={row} />
           </td>
           <td>
-            {row.valueText}
+            {row.valueKey != null ? <Val of={row.valueKey} /> : row.valueText}
             {" · "}
             <TagName name={row.key} />
             <ScriptLinks tag={row.key} />
           </td>
         </tr>
       ))}
+      {slot != null && currentId != null && (
+        <tr>
+          <td className="row-name tags-peer-name">
+            <Val of="xpediaTagsOtherSlotItems" capital={true} />
+          </td>
+          <td>
+            {peers.length > 0 ? <Val of={peers} sorted /> : <Val of="xpediaTagsNoOtherSlotItems" />}
+          </td>
+        </tr>
+      )}
       {raw.map((tag) => (
         <tr key={tag.name}>
           <td className="row-name">

@@ -6,7 +6,7 @@
  * fallback for private flags.
  */
 
-import { interpretTags } from "../.gen/taginterpretation.mjs";
+import { interpretTags, resistSlotPeers } from "../.gen/taginterpretation.mjs";
 import { ensureBuilt } from "../build.mjs";
 import { eq, report } from "../helpers/check.mjs";
 
@@ -34,10 +34,60 @@ const run = (tags) => interpretTags(tags);
   );
   eq(
     rows[1],
-    { key: "ITEM_RESIST_SLOT_INDEX", labelKey: "xpediaTagsResistSlot", valueText: "1" },
-    "then the slot bucket",
+    {
+      key: "ITEM_RESIST_SLOT_INDEX",
+      labelKey: "xpediaTagsResistSlot",
+      valueKey: "ITEM_RESIST_SLOT_INDEX_1",
+      valueText: "1",
+    },
+    "then the slot bucket, named rather than numbered",
   );
   eq(raw.length, 0, "nothing left raw");
+}
+
+// The shawl (STR_SHAWL): slot 3 names the Shawl, like every known slot.
+{
+  const { rows } = run({ ITEM_RESIST_SLOT_INDEX: 3 });
+  eq(
+    rows,
+    [
+      {
+        key: "ITEM_RESIST_SLOT_INDEX",
+        labelKey: "xpediaTagsResistSlot",
+        valueKey: "ITEM_RESIST_SLOT_INDEX_3",
+        valueText: "3",
+      },
+    ],
+    "slot 3 is the Shawl",
+  );
+}
+
+// An index outside the known slots has no name and stays a bare number.
+{
+  const { rows } = run({ ITEM_RESIST_SLOT_INDEX: 99 });
+  eq(
+    rows,
+    [{ key: "ITEM_RESIST_SLOT_INDEX", labelKey: "xpediaTagsResistSlot", valueText: "99" }],
+    "an unknown slot number falls back to the number",
+  );
+}
+
+// Other items with the same slot, A–Z, self excluded.
+{
+  const items = {
+    STR_A: { tags: { ITEM_RESIST_SLOT_INDEX: 3 } },
+    STR_SHAWL: { tags: { ITEM_RESIST_SLOT_INDEX: 3 } },
+    STR_J: { tags: { ITEM_RESIST_SLOT_INDEX: 3 } },
+    STR_B: { tags: { ITEM_RESIST_SLOT_INDEX: 3 } },
+    STR_OTHER_SLOT: { tags: { ITEM_RESIST_SLOT_INDEX: 4 } },
+    STR_NO_TAGS: {},
+  };
+  eq(
+    resistSlotPeers(items, 3, "STR_SHAWL"),
+    ["STR_A", "STR_B", "STR_J"],
+    "slot peers exclude self, other slots and tagless items, in A–Z order",
+  );
+  eq(resistSlotPeers(items, 4, "STR_OTHER_SLOT"), [], "a lone slot member has no peers");
 }
 
 // A coefficient without a nonzero minimum does nothing in the script, so it

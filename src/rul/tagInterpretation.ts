@@ -29,7 +29,11 @@ export interface TagRow {
   statKey?: string;
   /** Damage-type index ending the label in "(vs …)", for damage-returned tags. */
   vsDt?: number;
-  /** Plain text for the value cell, e.g. `-70%, min 50%` or `-2`. */
+  /** Lang key for the value, overriding the plain `valueText` (e.g. a named
+   *  resistance slot such as Mask, Hat, Shawl). */
+  valueKey?: string;
+  /** Plain text for the value cell, e.g. `-70%, min 50%` or `-2`. Used when
+   *  `valueKey` is absent, and kept as the number fallback for named slots. */
   valueText: string;
 }
 
@@ -92,12 +96,16 @@ export function interpretTags(tags: Record<string, number | string> | undefined)
     }
 
     // The dedup bucket: only the first resistance item per slot feeds the unit.
+    // The slot index is meaningful only as its builtin name (Mask, Hat, …);
+    // an index outside the known range stays a bare number.
     const slot = num(tags, "ITEM_RESIST_SLOT_INDEX");
     if (slot != null) {
       used.add("ITEM_RESIST_SLOT_INDEX");
+      const named = slot >= 1 && slot <= 17;
       rows.push({
         key: "ITEM_RESIST_SLOT_INDEX",
         labelKey: "xpediaTagsResistSlot",
+        ...(named ? { valueKey: `ITEM_RESIST_SLOT_INDEX_${slot}` } : {}),
         valueText: `${slot}`,
       });
     }
@@ -191,4 +199,18 @@ export function interpretTags(tags: Record<string, number | string> | undefined)
           .map(([name, value]) => ({ name, value }));
 
   return { rows, raw };
+}
+
+/** The items that share an item's `ITEM_RESIST_SLOT_INDEX` dedup bucket:
+ *  the "Other items with this resistance slot" row on the item's Tags
+ *  subtable. The page's own item is excluded; the result is A–Z by uid, and
+ *  the caller re-sorts by translated label for display. */
+export function resistSlotPeers(
+  items: { [id: string]: { tags?: Record<string, number | string> } | undefined },
+  slot: number,
+  currentId: string,
+): string[] {
+  return Object.keys(items)
+    .filter((id) => id !== currentId && items[id]?.tags?.ITEM_RESIST_SLOT_INDEX === slot)
+    .sort();
 }

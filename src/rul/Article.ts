@@ -121,7 +121,49 @@ export class Article {
         placeholder,
         (match, id: string) => placeholderText(id.trim()) ?? match.substring(1),
       );
+    // `{NEWLINE}` is a plain body's line break: mark it before
+    // `stripPediaMarkup` turns it into a plain `\n`, so a markdown soft-wrap
+    // newline (which is also `\n`) stays distinguishable from it below. The
+    // control character cannot collide with pack text.
+    if (t != null && t.indexOf("{NEWLINE}") !== -1) t = t.replace(/\{NEWLINE\}/g, "\u0001");
     t = stripPediaMarkup(t);
+    // The body is injected as HTML (see `ArticleComponent`), where a raw
+    // newline collapses to a space. A marked `{NEWLINE}` becomes a real
+    // line break, so a hotkey list like `STR_HOTKEYS_2_UFOPEDIA` renders one
+    // entry per line instead of one long paragraph. This stays in the body
+    // only: `stripPediaMarkup` itself still returns plain newlines, because
+    // `Ruleset.tr()` prints through plain-text contexts where a `<br/>` tag
+    // would show up literally.
+    //
+    // A bare newline is not always a break. In a body that carries block
+    // elements (`<p>`, `<li>`, …) — i.e. converted markdown or hand-written
+    // HTML — it is a soft-wrap the author meant as a space, and `marked`
+    // additionally pretty-prints between block tags (`</p>\n<p>`): turning
+    // those into breaks put a `<br/>` after every paragraph and list item.
+    // A plain body keeps the old behaviour, including dropping the breaks a
+    // block scalar wrote between two tags.
+    //
+    // Two exceptions keep `pre`formatted text intact. Adjacent `<pre>`
+    // blocks (e.g. two consecutive fences) merge into one, so a single
+    // preformatted passage is not a stack of boxes; and a newline *inside*
+    // `<pre>` is the author's formatting, kept as it is — elsewhere it
+    // becomes a space (block body) or a break (plain body), exactly as above.
+    if (t != null) {
+      t = t
+        .replace(/<\/code><\/pre>\s*<pre><code[^>]*>/g, "\n")
+        .replace(/<\/pre>\s*<pre>/g, "\n");
+      const blockHtml = /<(p|li|ul|ol|h[1-6]|table|tr|td|pre|blockquote|div|hr)(\s|>)/.test(t);
+      if (blockHtml) {
+        t = t
+          .replace(/(\r?\n\s*)+$/, "")
+          .split(/(<pre[\s\S]*?<\/pre>)/g)
+          .map((part, i) => (i % 2 === 0 ? part.replace(/\r?\n/g, " ") : part))
+          .join("");
+      } else {
+        t = t.replace(/\r?\n/g, "<br/>").replace(/(?<=>)<br\/>(?=<|$)/g, "");
+      }
+      t = t.split("\u0001").join("<br/>");
+    }
     return t;
   }
 

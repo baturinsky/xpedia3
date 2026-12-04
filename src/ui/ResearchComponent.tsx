@@ -8,11 +8,15 @@ import MainTable, { type MainTableRenderer } from "./MainTable";
 import { formatNumber, Tr, Val } from "./Val";
 
 /** Fields shown as a subheader with the whole list under it, in player terms:
- *  first how this topic becomes available — (all of `dependencies`) OR (any of
- *  `unlockedByAnyOf`), plus all of `requires` — then what completing it does
- *  (`unlocks`, who needs it as part of their whole list, `disables`), then the
- *  random free-grant rows last, so they never read as prerequisites */
+ *  first what researching this topic blocks — `disables` and its mirror
+ *  `disabledBy`, the choice that permanently locks the other side — then how
+ *  this topic becomes available: (all of `dependencies`) OR (any of
+ *  `unlockedByAnyOf`), plus all of `requires`; then what completing it does
+ *  (`unlocks`, who needs it as part of their whole list, the one-of groups),
+ *  and the random free-grant rows last, so they never read as prerequisites */
 const longLists = [
+  "disables",
+  "disabledBy",
   "dependencies",
   "unlockedByAnyOf",
   "requires",
@@ -22,8 +26,6 @@ const longLists = [
   "requiredTogetherFor",
   "strictDependents",
   "alternativeDependents",
-  "disables",
-  "disabledBy",
   "seeAlso",
   "allowsBuying",
   "requiresBaseFunc",
@@ -90,6 +92,10 @@ export const ResearchComponent = ({ entry }: { entry: Entry }) => {
   const wide = longLists.filter(
     (field) =>
       field !== "getOneFreeProtected" &&
+      // `alternativeDependents` draws its own rows with two column titles, so
+      // it stays a `rows` field like `getOneFreeProtected` — `wide` would
+      // draw the single "Needs this or another side:" subheader instead
+      field !== "alternativeDependents" &&
       !(field === "dependencies" && subsumed) &&
       hasContent(entry[field]),
   );
@@ -103,25 +109,6 @@ export const ResearchComponent = ({ entry }: { entry: Entry }) => {
   const special: { [field: string]: MainTableRenderer } = Object.fromEntries(
     wide.map((field) => [field, centred]),
   );
-  // The one-of blocks carry structure a plain list cannot show: each
-  // alternative dependent is annotated with its sibling group, and each
-  // alternative group draws on its own line so separate choices do not read
-  // as one long list.
-  if (wide.includes("alternativeDependents")) {
-    special.alternativeDependents = ({ val }) => (
-      <div className="centered-text">
-        <PaginatedList items={val as { topic: string; with: string[] }[]}>
-          {(shown) =>
-            shown.map((e) => (
-              <div key={`${e.topic}|${e.with.join(",")}`}>
-                <Val of={e.topic} /> (one of: <Val of={e.with} />)
-              </div>
-            ))
-          }
-        </PaginatedList>
-      </div>
-    );
-  }
   if (wide.includes("alternativelyRequiresBlocked")) {
     special.alternativelyRequiresBlocked = ({ val }) => (
       <div className="centered-text">
@@ -203,6 +190,33 @@ export const ResearchComponent = ({ entry }: { entry: Entry }) => {
                   </td>
                   <td>
                     <Val of={list} />
+                  </td>
+                </tr>
+              ))}
+            </>
+          ),
+        // `alternativeDependents` is a two-column subtable: the dependent
+        // research this topic unlocks in column one, its one-of alternatives
+        // in column two. Like `getOneFreeProtected` above, it draws its own
+        // header row with one title per column instead of a common subheader.
+        alternativeDependents: ({ val }) =>
+          !hasContent(val) ? null : (
+            <>
+              <tr>
+                <td className="table-subheader">
+                  <Val of="alternativeDependentsThis" />
+                </td>
+                <td className="table-subheader">
+                  <Val of="alternativeDependentsOneOf" />
+                </td>
+              </tr>
+              {(val as { topic: string; with: string[] }[]).map((e) => (
+                <tr key={`${e.topic}|${e.with.join(",")}`}>
+                  <td className="row-name">
+                    <Val of={e.topic} />
+                  </td>
+                  <td>
+                    <Val of={e.with} />
                   </td>
                 </tr>
               ))}

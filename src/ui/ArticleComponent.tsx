@@ -1115,7 +1115,12 @@ function DifficultiesTable() {
 
 /** Full text search results, follows old `App.svelte` */
 function SearchResults() {
-  const query = state.searchQuery.toLowerCase();
+  // The same folding the search index uses, so the In Title check looks for
+  // the complete line the index found: `read_or` and `read or` are one query
+  const query = state.searchQuery
+    .toLowerCase()
+    .replace(/[\s_]+/g, " ")
+    .trim();
   const found = state.found;
 
   const searchingFor = (
@@ -1152,40 +1157,61 @@ function SearchResults() {
       </div>
     );
 
-  // Group by the section the article belongs to: an article in two
-  // sections is listed in both, and groups with an identical list share
-  // one heading. Each group is plain text — `Items: x, y, z` — and the
-  // links inside a group follow the `A-Z` button, as anywhere else.
-  const groups = groupSearchResults(
-    found,
-    (id) => rul.article(id)?.sections.map((s) => s.id) ?? [],
-    (ids) => rul.sortStringsAndNumbers(ids),
-  );
+  // Two parts, as the old page had: articles whose title matches the query
+  // ("In Title") and the rest ("In Body"). Each part is grouped by the
+  // section the article belongs to: an article in two sections is listed
+  // in both, and groups with an identical list share one heading. Each
+  // group is plain text — `Items: x, y, z` — with the section title in
+  // the default text colour so it reads apart from the (link-coloured)
+  // found links, and the links inside a group follow the `A-Z` button,
+  // as anywhere else.
+  const matches = (a: string) => (rul.tr(a) ?? "").toLowerCase().includes(query);
+  const parts = [
+    { title: "In Title", ids: found.filter(matches).slice(0, 200) },
+    { title: "In Body", ids: found.filter((a) => !matches(a)).slice(0, 200) },
+  ].filter((part) => part.ids.length);
+
+  const sectionsOf = (id: string) => rul.article(id)?.sections.map((s) => s.id) ?? [];
+  const sortIds = (ids: string[]) => rul.sortStringsAndNumbers(ids);
 
   return (
     <div>
       Searching "<em>{state.searchQuery}</em>":
       <br />
-      {groups.map((group) => {
-        const links = state.alphabeticalSort ? rul.sortStringsAndNumbers(group.links) : group.links;
-        return (
-          <p key={group.sections.join("/")}>
-            {group.sections.map((section, i) => (
-              <Fragment key={section}>
-                {i > 0 && " / "}
-                <Val of={section} />
-              </Fragment>
-            ))}
-            :{" "}
-            {links.map((link, i) => (
-              <Fragment key={link}>
-                {i > 0 && ", "}
-                <Val of={link} />
-              </Fragment>
-            ))}
+      {parts.map((part) => (
+        <Fragment key={part.title}>
+          <p>
+            <strong>
+              <Val of={part.title} />
+            </strong>
           </p>
-        );
-      })}
+          {groupSearchResults(part.ids, sectionsOf, sortIds).map((group) => {
+            const links = state.alphabeticalSort
+              ? rul.sortStringsAndNumbers(group.links)
+              : group.links;
+            return (
+              <p key={group.sections.join("/")}>
+                {group.sections.map((section, i) => (
+                  <Fragment key={section}>
+                    {i > 0 && " / "}
+                    {/* Plain translated text in the default colour: a
+                      section name is a label for the group, not one of the
+                      found links, so it must not look like one */}
+                    <Tr text={section} />
+                  </Fragment>
+                ))}
+                :{" "}
+                {links.map((link, i) => (
+                  <Fragment key={link}>
+                    {i > 0 && ", "}
+                    <Val of={link} />
+                  </Fragment>
+                ))}
+              </p>
+            );
+          })}
+        </Fragment>
+      ))}
     </div>
   );
 }

@@ -1419,6 +1419,15 @@ button.modpack-name {
   justify-content: center;
 }
 
+/* Preformatted text in an article body (`<pre>` from converted markdown):
+   the browser default `white-space: pre` makes a long line scroll off to
+   the side, so wrap it the way the game's script view does. */
+.main-text pre,
+.article-body pre {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
 .article-text {
   text-align: justify;
   padding: 0 0.5rem;
@@ -1526,6 +1535,15 @@ table.main-table td {
 .main-table > tbody > tr > td.row-name {
   width: 1%;
   white-space: nowrap;
+}
+
+/* The one long label ("Other items with this resistance slot") folds at its
+   spaces instead of dictating the whole column's width. A `<br/>` written
+   into the translation would not work: row labels go through React strings,
+   which escape tag text literally. Allowing a soft wrap breaks the label
+   after "with" at the width the other labels already want. */
+.main-table > tbody > tr > td.row-name.tags-peer-name {
+  white-space: normal;
 }
 
 .main-table > thead,
@@ -2683,11 +2701,11 @@ tr.highlight td {
 
 .export-button {
   margin: 1rem auto 0 auto;
-  font-size: 1.4em;
+  font-size: 1.2em;
   font-weight: bold;
-  padding: 0.4em 0.9em;
+  padding: 0.2em 0.4em;
   border-color: var(--link);
-  border-width: 0.15rem;
+  border-width: 0.1rem;
 }
 
 .download-button {

@@ -48,6 +48,68 @@ for (const token of ["NEWLINE", "ALT", "STR_NOT_A_REAL_KEY"]) {
   );
 }
 
+// --- `{NEWLINE}` renders as an HTML line break ---------------------------------
+// Article bodies are injected as HTML, where a raw newline collapses to a
+// space, so the split has to become `<br/>`: a hotkey list must render one
+// entry per line, not one long paragraph.
+eq(
+  bodyOf("RMB: Open{NEWLINE}MMB: Examine"),
+  "RMB: Open<br/>MMB: Examine",
+  "a single {NEWLINE} becomes one line break",
+);
+eq(
+  bodyOf("a{NEWLINE}{NEWLINE}b"),
+  "a<br/><br/>b",
+  "consecutive {NEWLINE} keep the blank line between them",
+);
+ok(!bodyOf("x{NEWLINE}y").includes("\n"), "no raw newline survives into the HTML body");
+
+// --- preformatted blocks keep their newlines and merge when adjacent -----------
+// A newline inside `<pre>` is the author's formatting, not a soft-wrap: it
+// must not be collapsed to a space (which would join the whole block into one
+// unwrappable line). Adjacent `<pre>` blocks — two consecutive fences — read
+// as one passage, so they merge instead of stacking boxes.
+eq(
+  bodyOf("<pre><code>alpha\nbeta</code></pre>"),
+  "<pre><code>alpha\nbeta</code></pre>",
+  "newlines inside <pre> are kept",
+);
+eq(
+  bodyOf("<pre><code>foo\n</code></pre>\n<pre><code class=\"language-text\">bar\n</code></pre>\n"),
+  "<pre><code>foo\n\nbar\n</code></pre>",
+  "two adjacent <pre> blocks merge into a single one",
+);
+eq(
+  bodyOf("<pre><code>foo\n</code></pre>\r\n<pre><code>bar\n</code></pre>"),
+  "<pre><code>foo\n\nbar\n</code></pre>",
+  "merging also works over a CRLF separator",
+);
+eq(
+  bodyOf("<p>one.</p>\n<pre><code>foo\n</code></pre>\n<p>two.</p>"),
+  "<p>one.</p> <pre><code>foo\n</code></pre> <p>two.</p>",
+  "a <pre> between paragraphs is left alone outside its content",
+);
+
+// --- a bare newline in an HTML body is a soft-wrap, not a break ----------------
+// Markdown soft-wraps arrive as `\n` inside `<p>`/`<li>` and mean one space;
+// only an explicit `{NEWLINE}` is a line break. Formatting newlines `marked`
+// writes between block tags render nothing at all.
+eq(
+  bodyOf("<p>one.\ntwo.</p>"),
+  "<p>one. two.</p>",
+  "a soft-wrap inside a paragraph becomes a single space",
+);
+eq(
+  bodyOf("<p>one.</p>\n<ul>\n<li>a</li>\n<li>b</li>\n</ul>\n"),
+  "<p>one.</p> <ul> <li>a</li> <li>b</li> </ul>",
+  "formatting newlines between block tags collapse to spaces",
+);
+eq(
+  bodyOf("<p>alpha{NEWLINE}beta</p>"),
+  "<p>alpha<br/>beta</p>",
+  "an explicit {NEWLINE} still breaks inside an HTML body",
+);
+
 // --- nothing is left unexpanded in the real page -----------------------------
 const about = String(rul.articles.STR_ABOUT_XPEDIA.text);
 ok(about.length > 0, "the About article has a body");

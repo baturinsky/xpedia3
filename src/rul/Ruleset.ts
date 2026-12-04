@@ -369,42 +369,82 @@ export function sortFirstLast(
 
 export class Search {
   /**
-   * One lowercase haystack per article (id, type, title, text). A query
-   * matches an article when every whitespace/`_`–delimited word of it
-   * appears somewhere in the haystack — substring matching, all words
-   * required, case-insensitive. That is exactly what `js-worker-search`
-   * (ALL_SUBSTRINGS mode) did, at 3k articles a linear scan over
-   * precomputed strings is sub-millisecond, so no inverted index — and no
-   * CommonJS dependency whose default export is not a constructor under
-   * some bundlers — is needed.
+   * Two lowercase haystacks per article (id, type, title, text):
    *
-   * Only whitespace and `_` split the query, on purpose: splitting on all
-   * punctuation would make a query like `x-com` become `x` AND `com`,
-   * turning 8 precise hits into 662 fuzzy ones.
+   * - `exact`: runs of whitespace and `_` collapsed to one space, punctuation
+   *   kept. A query matches when the *complete query line* appears in it as
+   *   a substring, case-insensitive — so `ead or` finds "Read Or Die", but
+   *   `read or` no longer matches "ready for the trip".
+   * - `plain`: the same, with every run of non-letters/numbers also folded to
+   *   one space. This is the broad view used when the line itself carries
+   *   special symbols.
+   *
+   * Search is two passes. The broad pass looks for the plain phrase (symbols
+   * ignored on both sides), so `superior?` behaves like `superior` and
+   * `x-com` behaves like `x com`. The narrowing pass then keeps only those
+   * candidates whose `exact` still contains the line as written, if any;
+   * when none do (e.g. the wrong symbol was typed), the broad set stands, so
+   * punctuation never turns a hit into a miss. That is exactly what
+   * `js-worker-search` (ALL_SUBSTRINGS mode) approximated by requiring every
+   * word, at 3k articles a linear scan over precomputed strings is
+   * sub-millisecond, so no inverted index — and no CommonJS dependency
+   * whose default export is not a constructor under some bundlers — is
+   * needed.
+   *
+   * Folding `_` is what lets `read_or` find the id `READ_OR_DIE`: the id is
+   * folded the same way, so no query form needs a second lookup.
+   *
+   * A research alias (a `lookup` entry such as the `?`-marked prereq topics)
+   * displays its lookup topic's title, so the raw label is indexed too: a
+   * query for `superior?` can only narrow to the alias when the `?` is in
+   * the searchable text.
    */
-  private haystacks: [id: string, text: string][] = [];
+  private haystacks: [id: string, exact: string, plain: string][] = [];
+
+  private static foldText(value: string): string {
+    return (
+      value
+        .toLowerCase()
+        // `Article.text` carries `<br/>` for each `{NEWLINE}`, so a phrase
+        // spanning a line break would otherwise contain the tag. A break
+        // is whitespace to the reader, fold it to a space like the rest.
+        .replace(/<br\s*\/?>/g, " ")
+        .replace(/[\s_]+/g, " ")
+        .trim()
+    );
+  }
+
+  private static foldSymbols(value: string): string {
+    return value.replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  }
 
   constructor() {
     for (const a of Object.values(rul.articles)) {
       // The fields are looked up by name: `title` and `text` are getters, and a
       // pack may add others
       const fields = a as unknown as { [key: string]: unknown };
-      const texts = ["id", "type", "title", "text"]
-        .map((key) => String(fields[key]).toLowerCase())
-        .join(" ");
-      this.haystacks.push([a.id, texts]);
+      // The label as translated, beside the display title: an alias article
+      // (research `lookup`) shows its topic's title, but the raw string still
+      // carries marks such as a prereq's `?` that a search line may quote.
+      const values = ["id", "type", "title", "text"].map((key) => String(fields[key]));
+      const exact = Search.foldText([...values, rul.tr(a.id) ?? ""].join(" "));
+      this.haystacks.push([a.id, exact, Search.foldSymbols(exact)]);
     }
   }
 
   async findArticles(query: string) {
-    const words = query
-      .toLowerCase()
-      .split(/[\s_]+/)
-      .filter((word) => word.length > 0);
-    if (words.length === 0) return this.haystacks.map(([id]) => id);
-    return this.haystacks
-      .filter(([, text]) => words.every((word) => text.includes(word)))
-      .map(([id]) => id);
+    const phrase = Search.foldText(query);
+    const plain = Search.foldSymbols(phrase);
+    if (plain.length === 0) {
+      if (phrase.length === 0) return this.haystacks.map(([id]) => id);
+      // A line of symbols only (e.g. `???`): there is nothing to ignore, so
+      // the exact line is all there is to look for.
+      return this.haystacks.filter(([, exact]) => exact.includes(phrase)).map(([id]) => id);
+    }
+    const broad = this.haystacks.filter(([, , text]) => text.includes(plain));
+    if (phrase === plain) return broad.map(([id]) => id);
+    const narrow = broad.filter(([, exact]) => exact.includes(phrase));
+    return (narrow.length ? narrow : broad).map(([id]) => id);
   }
 }
 

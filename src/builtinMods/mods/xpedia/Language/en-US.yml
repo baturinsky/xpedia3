@@ -2747,6 +2747,25 @@ en-US:
   tip_xpediaTagsResist: "The value is the change to the unit's damage multiplier for this damage type (100% is normal): negative means the unit takes that much less damage, positive that much more. The resistance is pulled toward the minimum, and nothing happens while the unit already resists at or above the minimum."
   xpediaTagsResistSlot: Resistance slot
   tip_xpediaTagsResistSlot: Only the first item in each resistance slot on a unit supplies its resistances. Extra such items in the same slot do nothing.
+  xpediaTagsOtherSlotItems: Other items with this resistance slot
+  xpediaTagsNoOtherSlotItems: None
+  ITEM_RESIST_SLOT_INDEX_1: Mask
+  ITEM_RESIST_SLOT_INDEX_2: Hat
+  ITEM_RESIST_SLOT_INDEX_3: Shawl
+  ITEM_RESIST_SLOT_INDEX_4: Bra
+  ITEM_RESIST_SLOT_INDEX_5: Tools
+  ITEM_RESIST_SLOT_INDEX_6: Stockings
+  ITEM_RESIST_SLOT_INDEX_7: Goggles
+  ITEM_RESIST_SLOT_INDEX_8: Shirt
+  ITEM_RESIST_SLOT_INDEX_9: Coat
+  ITEM_RESIST_SLOT_INDEX_10: Amulets
+  ITEM_RESIST_SLOT_INDEX_11: Weapons
+  ITEM_RESIST_SLOT_INDEX_12: Backpack
+  ITEM_RESIST_SLOT_INDEX_13: Shield
+  ITEM_RESIST_SLOT_INDEX_14: Sandbags
+  ITEM_RESIST_SLOT_INDEX_15: Belt
+  ITEM_RESIST_SLOT_INDEX_16: Drug Dispensor
+  ITEM_RESIST_SLOT_INDEX_17: Boots
   xpediaTagsEnergyShield: Energy shield
   tip_xpediaTagsEnergyShield: An energy pool that soaks up damage before health and recharges (or decays, with a negative number) every turn. "Needs priming" means it starts empty.
   xpediaTagsPerTurnStun: Stun per turn
@@ -2816,6 +2835,8 @@ en-US:
   disabledBy: "Disabled by:"
   strictDependents: "Lost if this is blocked:"
   alternativeDependents: "Needs this or another side:"
+  alternativeDependentsThis: "This:"
+  alternativeDependentsOneOf: "Unlocked by one of:"
   strictlyRequiresBlocked: "Strictly needs (exclusive):"
   alternativelyRequiresBlocked: "Needs one of (exclusive):"
   getOneFree: "May grant one free:"

@@ -53,7 +53,26 @@ const markdownEscaped = new Marked({
 
 export function markdownToHtml(text: string): string {
   const parsed = __XPEDIA_ALLOW_HTML__ ? marked.parse(text) : markdownEscaped.parse(text);
-  return parsed as string;
+  // `marked` terminates the document and separates block elements with a
+  // formatting newline (`</p>\n<p>`, …). Adjacent `<pre>` blocks (two
+  // consecutive fences) merge into one, so a single preformatted passage is
+  // not a stack of boxes; `Article.text` does the same for older stored
+  // bodies.
+  const html = (parsed as string)
+    .replace(/>\r?\n</g, "><")
+    .replace(/<\/code><\/pre>\s*<pre><code[^>]*>/g, "\n")
+    .replace(/<\/pre>\s*<pre>/g, "\n")
+    .replace(/\r?\n$/, "");
+  // A newline inside a paragraph is a soft-wrap: markdown renders it as a
+  // space, not a line break (a hard break is already a `<br>` from `marked`).
+  // Collapsing it here keeps the stored HTML free of formatting newlines the
+  // reader would otherwise see as `<br/>` after every block — `Article.text`
+  // does the same for bodies stored by an older build. Code blocks keep
+  // their newlines.
+  return html
+    .split(/(<pre[\s\S]*?<\/pre>)/g)
+    .map((part, i) => (i % 2 === 0 ? part.replace(/\r?\n/g, " ") : part))
+    .join("");
 }
 
 /**

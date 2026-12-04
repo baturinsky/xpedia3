@@ -463,7 +463,7 @@ const ItemComponent = ({ entry }: { entry: Item }) => {
       </>
     );
 
-  rows._tags = () => <TagsRows tags={entry.tags} />;
+  rows._tags = () => <TagsRows tags={entry.tags} currentId={entry.uid} />;
 
   rows.componentOf = ({ key, val }) => (
     <SecondaryTable text={key}>
