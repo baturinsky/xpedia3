@@ -161,7 +161,7 @@ const ManufactureRows = ({ entry, man }: { entry: Item; man: string }) => {
           ) : (
             ""
           )}
-          ⌛
+          <Val of="⌛"/>
           <em>
             <Val of={m?.time} />
           </em>
@@ -171,11 +171,6 @@ const ManufactureRows = ({ entry, man }: { entry: Item; man: string }) => {
           <Val of={m?.totalProducedItems[entry.uid]} />
           &nbsp;
           <Val of={entry.uid} />
-        </td>
-      </tr>
-      <tr>
-        <td colSpan={3}>
-          <hr />
         </td>
       </tr>
     </>

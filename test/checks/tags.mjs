@@ -6,7 +6,12 @@
  * fallback for private flags.
  */
 
-import { interpretTags, resistSlotPeers } from "../.gen/taginterpretation.mjs";
+import {
+  interpretTags,
+  resistSlotPeers,
+  resistTrinkets,
+  resistValueText,
+} from "../.gen/taginterpretation.mjs";
 import { ensureBuilt } from "../build.mjs";
 import { eq, report } from "../helpers/check.mjs";
 
@@ -28,7 +33,8 @@ const run = (tags) => interpretTags(tags);
       key: "ITEM_RESIST_TYPE_9",
       labelKey: "xpediaTagsResist",
       dt: 9,
-      valueText: "-70%, min 50%",
+      valueText: "×30% above 50%",
+      detailsHref: "##DAMAGE_TYPES",
     },
     "the smoke resistance, minimally gated",
   );
@@ -90,6 +96,28 @@ const run = (tags) => interpretTags(tags);
   eq(resistSlotPeers(items, 4, "STR_OTHER_SLOT"), [], "a lone slot member has no peers");
 }
 
+// The damage-types page's data: every gated resist item A–Z, slot attached,
+// ungated coefficients excluded.
+{
+  const items = {
+    STR_B: {
+      tags: { ITEM_RESIST_SLOT_INDEX: 1, ITEM_RESIST_TYPE_9: 30, ITEM_MINIMUM_RESIST_TYPE_9: 50 },
+    },
+    STR_A: { tags: { ITEM_RESIST_TYPE_2: 70, ITEM_MINIMUM_RESIST_TYPE_2: 30 } },
+    STR_BROKEN: { tags: { ITEM_RESIST_TYPE_9: 30, ITEM_MINIMUM_RESIST_TYPE_9: 0 } },
+    STR_NOTHING: {},
+  };
+  eq(
+    resistTrinkets(items),
+    [
+      { id: "STR_A", slot: null, resists: [{ dt: 2, coeff: 70, min: 30 }] },
+      { id: "STR_B", slot: 1, resists: [{ dt: 9, coeff: 30, min: 50 }] },
+    ],
+    "trinkets are A–Z, slotless included, ungated excluded",
+  );
+  eq(resistValueText(65, 1), "×65% above 1%", "the row's plain-language form");
+}
+
 // A coefficient without a nonzero minimum does nothing in the script, so it
 // stays raw instead of reading like a real resistance.
 {
@@ -106,9 +134,9 @@ const run = (tags) => interpretTags(tags);
   );
 }
 
-// The Luxury Fur: resist is a damage multiplier, so below 100% is better
-// (less damage taken) and above 100% is worse. The signed change against the
-// 100% baseline stays explicit so a "resist" of 120% cannot read as help.
+// The Luxury Fur: ×100% is the no-op multiplier, so values below it are
+// stronger (less damage taken) and above it are worse. The row prints the
+// multiplier and the floor it pulls toward, not a signed change.
 {
   const { rows } = run({
     ITEM_RESIST_TYPE_18: 70,
@@ -118,8 +146,13 @@ const run = (tags) => interpretTags(tags);
   });
   eq(
     rows.map((r) => r.valueText),
-    ["+20%, min 1%", "-30%, min 30%"],
+    ["×120% above 1%", "×70% above 30%"],
     "burn worsens, cold improves",
+  );
+  eq(
+    rows.map((r) => r.detailsHref),
+    ["##DAMAGE_TYPES", "##DAMAGE_TYPES"],
+    "every resist row links out to the damage-types page",
   );
 }
 

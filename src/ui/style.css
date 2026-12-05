@@ -1495,7 +1495,29 @@ table.thin td {
   margin-bottom: 3px;
 }
 
-.main-table tbody tr:nth-child(even) {
+/* The damage-types page's trinket tables sit side by side when there is room:
+   one long by-type table and a shorter by-slot one. The wrap drops them back
+   to the stacked order on a narrow page. */
+.damage-types-resist-tables {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.damage-types-resist-tables > table {
+  min-width: 0;
+}
+
+.damage-types-resist-table-by-type {
+  flex: 2 1 30rem;
+}
+
+.damage-types-resist-table-by-slot {
+  flex: 1 1 18rem;
+}
+
+.main-table > tbody > tr:nth-child(even) {
   background: var(--table-secondary);
 }
 
@@ -2510,8 +2532,9 @@ table.section-table td {
   width: 100%;
 }
 
-.item-manufacture > tr:nth-child(4n + 1),
-.item-manufacture > tr:nth-child(4n + 2) {
+.item-manufacture > tbody > tr:nth-child(4n + 1),
+.item-manufacture > tbody > tr:nth-child(4n + 2)
+{
   background: var(--table-secondary);
 }
 

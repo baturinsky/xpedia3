@@ -85,6 +85,16 @@ export const TagsRows = ({
           </td>
           <td>
             {row.valueKey != null ? <Val of={row.valueKey} /> : row.valueText}
+            {row.detailsHref != null && (
+              <>
+                {" "}
+                (
+                <a href={row.detailsHref}>
+                  <Val of="xpediaTagsDetails" />
+                </a>
+                )
+              </>
+            )}
             {" · "}
             <TagName name={row.key} />
             <ScriptLinks tag={row.key} />

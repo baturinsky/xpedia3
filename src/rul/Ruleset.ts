@@ -1538,7 +1538,7 @@ export default class Ruleset {
         if (!target) target = this.damageTypes[id] = new DamageType({ uid: id });
         target.resistItems = {
           ...(target.resistItems ?? {}),
-          [item.uid]: `${coeff - 100 > 0 ? "+" : ""}${coeff - 100}%, min ${min}%`,
+          [item.uid]: `×${coeff}% above ${min}%`,
         };
       }
     }

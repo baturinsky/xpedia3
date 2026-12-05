@@ -8,7 +8,7 @@ import {
   useRef,
   useState,
 } from "react";
-import type { Article } from "../rul/Article";
+import { type Article, formatArticleBody } from "../rul/Article";
 import type { DamageType, Entry } from "../rul/Entry";
 import {
   battleStats,
@@ -19,6 +19,7 @@ import {
   statsList,
 } from "../rul/Ruleset";
 import type { Section } from "../rul/Section";
+import { resistTrinkets, resistValueText } from "../rul/tagInterpretation";
 import { article, section, state, update } from "../state";
 import { xpediaBuildStamp, xpediaVersion } from "../util";
 import ArmorComponent from "./ArmorComponent";
@@ -919,8 +920,10 @@ function DamageTypeComponent({ entry }: { entry: DamageType }) {
   }
 
   // Anything else a `damageTypes:` block stated (e.g. its `ToStun`) still
-  // shows, the way the old table showed every own key.
-  const known = new Set([...order, "stunRegenArmors"]);
+  // shows, the way the old table showed every own key. The identity fields
+  // are exempt: the page's own title already says what this entry is, and
+  // `id:`/`type:` would point straight back at this page.
+  const known = new Set([...order, "stunRegenArmors", "id", "type"]);
   const rest = Object.keys(entry).filter((key) => !known.has(key));
 
   return (
@@ -943,6 +946,124 @@ function DamageTypeComponent({ entry }: { entry: DamageType }) {
           <Tr text={field} />: <Val of={entry[field as keyof DamageType]} />
         </p>
       ))}
+    </>
+  );
+}
+
+/**
+ * The `DAMAGE_TYPES` category page: what a resistance number means, and every
+ * resist trinket twice over — once by the damage type it resists, once by the
+ * slot that limits it to one trinket per slot. A plain table pair, not
+ * `SectionTable`: the grouping is the point, and the rows are derived from
+ * item tags rather than entries. The per-type page (`DamageTypeComponent`)
+ * already lists one type's gear; this page is the whole set at once.
+ */
+function DamageTypesResistTables() {
+  const trinkets = resistTrinkets(rul.items ?? {});
+  if (trinkets.length === 0) return null;
+
+  const itemLink = (id: string) => (
+    <a key={id} href={`##${id}`}>
+      <Tr text={id} />
+    </a>
+  );
+  const slotName = (slot: number | null) =>
+    slot == null ? (
+      <Val of="xpediaTagsResistNoSlot" />
+    ) : slot >= 1 && slot <= 17 ? (
+      <Val of={`ITEM_RESIST_SLOT_INDEX_${slot}`} />
+    ) : (
+      String(slot)
+    );
+
+  // By type: one row per (damage type, item), types in engine order.
+  const byType = trinkets.flatMap((t) =>
+    t.resists.map((r) => ({
+      dt: r.dt,
+      id: t.id,
+      slot: t.slot,
+      text: resistValueText(r.coeff, r.min),
+    })),
+  );
+  byType.sort((a, b) => a.dt - b.dt || a.id.localeCompare(b.id));
+
+  // By slot: slots in index order, the slotless group last, items A–Z within.
+  const slots = [...new Set(trinkets.map((t) => t.slot))].sort(
+    (a, b) => (a ?? Number.MAX_SAFE_INTEGER) - (b ?? Number.MAX_SAFE_INTEGER),
+  );
+
+  // The explanation goes through the same article-body pipeline and the same
+  // full-width container as the section's own pedia text (`articleText`), so
+  // it reads as part of the article rather than as a table caption.
+  const intro = formatArticleBody(rul.lang["xpediaDamageTypesResistIntro"]);
+
+  return (
+    <>
+      {intro && (
+        <div className="main-table main-text">
+          {/* biome-ignore lint/security/noDangerouslySetInnerHtml: built-in article body, same pipeline and trust as `Article.text` */}
+          <div dangerouslySetInnerHTML={{ __html: intro }} />
+        </div>
+      )}
+      <div className="damage-types-resist-tables">
+        <table className="main-table damage-types-resist-table-by-type">
+          <thead>
+            <tr>
+              <td>
+                <Val of="damageType" />
+              </td>
+              <td>
+                <Val of="xpediaDamageTypesResistItem" />
+              </td>
+              <td>
+                <Val of="xpediaDamageTypesResistEffect" />
+              </td>
+              <td>
+                <Val of="xpediaDamageTypesResistSlot" />
+              </td>
+            </tr>
+          </thead>
+          <tbody>
+            {byType.map((row) => (
+              <tr key={`${row.dt}-${row.id}`}>
+                <td>
+                  <Val of={damageTypes[row.dt] ?? rul.damageTypeName(row.dt)} />
+                </td>
+                <td>{itemLink(row.id)}</td>
+                <td>{row.text}</td>
+                <td>{slotName(row.slot)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <table className="main-table damage-types-resist-table-by-slot">
+          <thead>
+            <tr className="table-header">
+              <td colSpan={2}>
+                <Val of="xpediaDamageTypesResistBySlot" />
+              </td>
+            </tr>
+          </thead>
+          <tbody>
+            {slots.map((slot) => {
+              const items = trinkets.filter((t) => t.slot === slot);
+              return (
+                <tr key={slot ?? "none"}>
+                  <td className="row-name">{slotName(slot)}</td>
+                  <td>
+                    {items.map((t, i) => (
+                      <Fragment key={t.id}>
+                        {i > 0 && ", "}
+                        {itemLink(t.id)}
+                      </Fragment>
+                    ))}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
     </>
   );
 }
@@ -1416,6 +1537,10 @@ export function ArticleComponent() {
               )}
             </div>
           )}
+          {/* The damage-types page's built-in explanation and trinket tables
+            follow the section's own list of damage types, at full width
+            rather than inside the two-column body */}
+          {article.id === "DAMAGE_TYPES" && <DamageTypesResistTables />}
           {!isSectionPage && articleText}
           <div
             className={"article-body"}

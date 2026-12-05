@@ -32,9 +32,12 @@ export interface TagRow {
   /** Lang key for the value, overriding the plain `valueText` (e.g. a named
    *  resistance slot such as Mask, Hat, Shawl). */
   valueKey?: string;
-  /** Plain text for the value cell, e.g. `-70%, min 50%` or `-2`. Used when
+  /** Plain text for the value cell, e.g. `×65% above 1%` or `-2`. Used when
    *  `valueKey` is absent, and kept as the number fallback for named slots. */
   valueText: string;
+  /** Anchor the value's "(details)" link points to, e.g. the damage-types
+   *  category page explaining the resistance formula. */
+  detailsHref?: string;
 }
 
 /** A tag the interpreter does not understand, shown verbatim. */
@@ -49,6 +52,42 @@ const num = (tags: Record<string, number | string>, name: string): number | null
 };
 
 const signed = (v: number) => (v > 0 ? `+${v}` : `${v}`);
+
+/** One item resistance in plain language: the coefficient multiplies the gap
+ *  above the minimum, i.e. the script's `R_new = min + (R − min) × coeff/100`.
+ *  The DAMAGE_TYPES page spells the formula out, see the row's details link. */
+export const resistValueText = (coeff: number, min: number) => `×${coeff}% above ${min}%`;
+
+/** One resist trinket: an item with at least one gated resistance, its slot
+ *  (or none — a slotless item stacks with everything) and its resistances. */
+export interface ResistTrinket {
+  id: string;
+  slot: number | null;
+  resists: { dt: number; coeff: number; min: number }[];
+}
+
+/** Every resist trinket in the pack, A–Z by item id: the data for the
+ *  damage-types page's by-type and by-slot tables. Same gate as the row
+ *  interpreter: a coefficient only counts with a nonzero minimum. */
+export function resistTrinkets(items: {
+  [id: string]: { tags?: Record<string, number | string> } | undefined;
+}): ResistTrinket[] {
+  const out: ResistTrinket[] = [];
+  for (const id of Object.keys(items).sort()) {
+    const tags = items[id]?.tags;
+    if (tags == null) continue;
+    const resists: ResistTrinket["resists"] = [];
+    for (let n = 0; n <= 19; n++) {
+      const coeff = num(tags, `ITEM_RESIST_TYPE_${n}`);
+      const min = num(tags, `ITEM_MINIMUM_RESIST_TYPE_${n}`);
+      if (coeff != null && min != null && min !== 0) resists.push({ dt: n, coeff, min });
+    }
+    if (resists.length === 0) continue;
+    const slot = num(tags, "ITEM_RESIST_SLOT_INDEX");
+    out.push({ id, slot, resists });
+  }
+  return out;
+}
 
 /** Per-turn regeneration stats, as label keys. */
 const perTurn: [string, string][] = [
@@ -90,7 +129,8 @@ export function interpretTags(tags: Record<string, number | string> | undefined)
           key: `ITEM_RESIST_TYPE_${n}`,
           labelKey: "xpediaTagsResist",
           dt: n,
-          valueText: `${signed(coeff - 100)}%, min ${min}%`,
+          valueText: resistValueText(coeff, min),
+          detailsHref: "##DAMAGE_TYPES",
         });
       }
     }

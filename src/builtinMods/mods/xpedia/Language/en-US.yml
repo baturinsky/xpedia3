@@ -1419,6 +1419,7 @@ en-US:
   RandomType_5: "(no damage)"
   RandomType_6: "(0-200% spread (2 dice roll), i.e. 0-100% + 0-100%)"
   RandomType_7: "(50-200% spread)"
+  tip_⌛: Man-hours
   tip_RandomWound: RandomWound<br><br>Determines how many fatal wounds should be inflicted.
     TRUE is equal to vanilla calculations.
   tip_ResistType: ResistType<br><br>A damage type, i.e. what resistance of the target
@@ -1827,7 +1828,8 @@ en-US:
   tip_requiresBaseFunc: requiresBaseFunc<br><br>A list of services required (in the
     given base) to be able to start this project.
   tip_space: space<br><br>Amount of Workshop space required to begin this project.
-  tip_time: time<br><br>Number of man-hours required per production.
+  tip_time: time<br><br>Amount of Time Units (TUs) the action costs, as a percentage of the unit's TU pool unless the cost is flat. In production the same field name means man-hours instead — see <code>tip_time__manufacture</code>.
+  tip_time__manufacture: "time<br><br>Man-hours of engineer work needed to produce one unit. This is not Time Units — the workshop budget and the battlescape TU pool are different numbers."
   tip_spawnedPersonType: spawnedPersonType<br><br>Allows to 'manufacture' soldiers,
     scientists and engineers.
   tip_aggression: aggression<br><br>The higher the value, the more ruthless the unit,
@@ -2744,7 +2746,16 @@ en-US:
   xpediaEncounterConvertedFrom: Converted from
   xpediaEncounterZombie: Zombie
   xpediaTagsResist: Resists
-  tip_xpediaTagsResist: "The value is the change to the unit's damage multiplier for this damage type (100% is normal): negative means the unit takes that much less damage, positive that much more. The resistance is pulled toward the minimum, and nothing happens while the unit already resists at or above the minimum."
+  tip_xpediaTagsResist: "A damage multiplier, not a flat bonus: ×N% above M% multiplies the part of the unit's current multiplier that lies above M%, then adds M% back. So with a current 100% and ×65% above 1%, the new multiplier is 1% + 65% of 99% = about 66%. Lower is always better; ×100% does nothing. The full formula is on the Damage Types page."
+  xpediaTagsDetails: details
+  xpediaDamageTypesResistIntro: > 
+    Dallasamage resists numbers shows the efficiency of that damage type against this armor, so lower resist values give better resists. 400% resist means receiving x4 damage from that type, while 30% means receiving only x.4. {NEWLINE} In addition to the body armor, some modpacks have "resist trinkets", which change armor resist value multiplicatively. Their values are shown as "coeff/minimum" in-game and "×coeff% above minimum%" in xpedia. New Resist = minimum + (current resist − minimum) × coeff / 100 (unless if it was already <= minimum - then trinket has no effect). Multiple trinkets stack multiplicatively. Only one trinket per resistance slot (Mask, Hat, Shirt, …) applies at all — the first one carried wins. Trinkets without a slot stack with everything.
+  xpediaDamageTypesResistByType: Resist trinkets by damage type
+  xpediaDamageTypesResistBySlot: Resist trinkets by resistance slot
+  xpediaDamageTypesResistItem: Item
+  xpediaDamageTypesResistEffect: Effect
+  xpediaDamageTypesResistSlot: Slot
+  xpediaTagsResistNoSlot: No slot (stacks)
   xpediaTagsResistSlot: Resistance slot
   tip_xpediaTagsResistSlot: Only the first item in each resistance slot on a unit supplies its resistances. Extra such items in the same slot do nothing.
   xpediaTagsOtherSlotItems: Other items with this resistance slot
@@ -2784,7 +2795,7 @@ en-US:
   tip_xpediaTagsDamageReturned: A share of the damage dealt comes back as this stat. "vs" names the damage type the return applies to.
   xpediaTagsAsHp: HP
   xpediaTagsAsEnergy: Energy
-  xpediaTagsAsTime: Time
+  xpediaTagsAsTime: Time units
   xpediaTagsAsMorale: Morale
   xpediaTagsAsStun: Stun
   xpediaTagsVs: vs
@@ -3444,7 +3455,9 @@ en-US:
   ufopediaType: UFOpaedia article
   #Manufacture
   chanceSum: Total chance
-  time: Man-hours
+  time: Time
+  time__manufacture: Time (man-hours)
+  xpediaManufactureTimeUnit: man-hours
   totalProducedItems: Average produced items
   #Event scripts
   eventWeights: Event weights

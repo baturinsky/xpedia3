@@ -283,7 +283,10 @@ export function Tr({
   }
 
   // Raw keys are shown when the ruleset is in "revealed" mode
-  let valtr = state.revealed ? text : rul.tr(text, { capital });
+  // A field's label can also be scoped, like its tooltip: `time__manufacture`
+  // is the manufacture-scope label for `time`, falling back to the plain key.
+  const labelKey = scope != null && `${text}__${scope}` in rul.lang ? `${text}__${scope}` : text;
+  let valtr = state.revealed ? text : rul.tr(labelKey, { capital });
 
   if (valtr == null) return null;
 
