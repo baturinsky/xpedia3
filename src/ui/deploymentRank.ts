@@ -430,6 +430,32 @@ export function missionsSpawningDeployment(deploymentId: string, tables: RankTab
 }
 
 /**
+ * The `alienDeployments` a mission's site can be fought with, in engine order.
+ *
+ * `AlienMission::spawnMissionSite` picks the site's deployment three ways, in
+ * the order the engine tries them: a wave's own `ufo` when it names a
+ * deployment, the mission's `siteType`, and — failing both — whatever the
+ * area's globe texture rolls, which is `textureSpawns` read as ids. Only one
+ * route ever fires for a given mission, so the first non-empty one is the
+ * answer; the texture route names several, because the roll differs by area.
+ *
+ * The mission page reads the site's lifetime off these: `duration` lives on
+ * the deployment, so a mission cannot say how long its site stays without
+ * first saying which site it builds.
+ */
+export function siteDeploymentIds(missionId: string, tables: RankTables): string[] {
+  const mission = tables.alienMissions?.[missionId];
+  if (mission == null || typeof mission !== "object") return [];
+  const waved = [...new Set(waveUfos(mission))].filter(
+    (id) => tables.alienDeployments?.[id] != null,
+  );
+  if (waved.length > 0) return waved;
+  const stated = asId((mission as RankMission).siteType);
+  if (stated != null && tables.alienDeployments?.[stated] != null) return [stated];
+  return textureSpawns(missionId, tables).map((spawn) => spawn.id);
+}
+
+/**
  * The race(s) a deployment states outright: `randomRace` when it is
  * non-empty — the engine's `AlienDeployment::getRace` rolls one of them and
  * ignores `race` — otherwise the single `race`.

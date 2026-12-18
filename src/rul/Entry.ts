@@ -1383,6 +1383,8 @@ export class AlienDeployment extends Entry {
   startingCondition?: string;
   data?: { itemSets?: unknown }[];
   reinforcements?: unknown;
+  /** Hours a mission site stays on the globe, as `[min, max]`, rolled once at spawn */
+  declare duration?: unknown;
   loot: string[];
   alertBackground?: string;
   briefing?: { background?: string };

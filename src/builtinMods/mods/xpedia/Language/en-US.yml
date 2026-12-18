@@ -3017,6 +3017,13 @@ en-US:
   xpediaRegionCountOne: region in all.
   xpediaRegionNoMissions: No mission script in this pack can start a mission in this region. It exists for its map data alone.
   xpediaTrajectoryNoRegion: No region in this pack has the mission zones this path refers to, so it cannot be drawn.
+  # Where one mission's site can appear: its numbered site zone drawn in every
+  # region the mission can start in, since the same number means a different
+  # place in each region.
+  xpediaMissionZoneMap: Where this mission's site can appear
+  xpediaMissionZoneMapNote: This mission's site appears inside one numbered zone of the region it starts in, and the same number marks a different place in each region, so the zones are drawn together, everywhere this site can land under that number. Only that zone is shown in each region — its outline and its other zones are on the region's own map.
+  xpediaMissionZoneRegions: Regions this site can appear in
+  xpediaMissionZoneNoRegion: No region this mission can start in has this numbered zone, so there is nowhere to draw it.
   # Which alien missions send a UFO along this path. Added at the end of the
   # trajectory map block, because it answers "where does this flight come from"
   # after the flight and the picture of it have been read.
@@ -3169,7 +3176,7 @@ en-US:
   xpediaRaceOnwards: onwards
   xpediaRaceWeightsEmpty: No race stated, so the race comes from the alien base or the mission script that starts this mission.
   xpediaDeploymentRace: Alien race
-  xpediaSpawnZoneNote: the site or alien base this mission creates appears inside this zone of the region, not anywhere in the whole region — see the region's mission zones on its map.
+  xpediaSpawnZoneNote: see the map below
   # Altitudes a UFO flies at. The game names them with the engine keys
   # STR_GROUND/STR_VERY_LOW/STR_LOW_UC/STR_HIGH_UC/STR_VERY_HIGH, which a pack is
   # free to translate however it likes; these are XPedia's own wording so the
@@ -3257,9 +3264,9 @@ en-US:
   xpediaLoadoutsByTechLevel: Loadouts by alien tech level
   xpediaLoadoutByTechLevel: Loadout
   xpediaNoLoadoutItems: No items in loadout
-  tip_xpediaLoadouts: "Loadouts<br><br>Several loadout sets, listed in the pack's order. Chances are counted from the mod's alienItemLevels table. The 'by alien tech level' label is used only when the mod states more than one tech level; with a single row the chances are the same at every level, so no distinction is drawn."
-  tip_xpediaLoadoutsByTechLevel: "Loadouts by alien tech level<br><br>Each spawned alien carries one of these sets, chosen by the alien tech level the game has reached (alienItemLevels), not by difficulty and not by alien rank. Sets are listed weakest first; late in the campaign the last set is the one that spawns. The table counts each set's chance at every tech level from the mod's alienItemLevels table: tech level 1 is the first month of the campaign, and the columns after it are the following months."
-  tip_xpediaLoadoutByTechLevel: "Loadout<br><br>The one set this alien always carries, at every tech level. With several sets a tech level would pick one of them (see 'Loadouts by alien tech level')."
+  tip_xpediaLoadouts: "Possible loadouts, chosen randomly."
+  tip_xpediaLoadoutsByTechLevel: "Possible loadouts, by enemy tech level and probability."
+  tip_xpediaLoadoutByTechLevel: "Loadouts by enemy tech level."
   xpediaReinforcementWaveHeader: "Reinforcement waves: extra units that arrive during the battle, after the site is built. Each card is one wave: when it can arrive, where its units can appear, and what it brings. The wave name is chosen by the mod, not by the game."
   xpediaMftNone: "anywhere"
   xpediaMftByMapscript: "map-script blocks only"

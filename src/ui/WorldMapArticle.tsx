@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
-import type { MapArea, Region, UfoTrajectory } from "../rul/Entry";
+import type { Entry, MapArea, Region, UfoTrajectory } from "../rul/Entry";
 import { rul } from "../rul/Ruleset";
 import { remembered, rememberSelection, state, update } from "../state";
 import { loadWorldMap, type MapRectangle, ORIGIN, type WorldMap } from "../worldmap";
@@ -16,6 +16,7 @@ import {
   legColor,
   type PathStop,
   pathShape,
+  regionColor,
   regionOverlay,
   regionPalette,
   samePlace,
@@ -2227,6 +2228,91 @@ export function TrajectoryMapArticle({ trajectory }: { trajectory: UfoTrajectory
         still a path a pack may be keeping for an event or a script, so an empty
         list is not an error and says so rather than leaving the block blank. */}
       <TrajectoryMissions trajectory={trajectory} />
+    </div>
+  );
+}
+
+/**
+ * Where one mission's site can appear: its site zone drawn in every region
+ * the mission can start in.
+ *
+ * A mission's `spawnZone` is an index, and the same index means a different
+ * place in each region — zone 6 in one region can be a city across the world
+ * from zone 6 in another. A picture of one region's zone therefore answers
+ * "where could it land" only for that region. So the map draws the one zone
+ * each candidate region has, all at once: the union is exactly the ground
+ * the site can occupy, and the regions it is drawn in are listed below, as
+ * links, because the picture alone does not say which box belongs to which
+ * region once they share it.
+ *
+ * Only the site zone is drawn per region — not its outline, not its other
+ * zones. The outline is what the region page is about, and the other zones
+ * are where other missions' sites go; drawing them would make this map a
+ * second region map rather than an answer about this mission.
+ */
+export function MissionZoneMapArticle({ mission }: { mission: Entry }) {
+  const { map, status } = useWorldMap();
+  const spawnZone = Number(mission.spawnZone);
+  const regions = useMemo(
+    () =>
+      rul
+        .regionsForMission(mission.uid)
+        .filter((region) => (region.missionZones?.[spawnZone]?.length ?? 0) > 0),
+    [mission, spawnZone],
+  );
+  const overlays = useMemo(
+    () =>
+      regions.flatMap((region) => {
+        const zone = region.missionZones?.[spawnZone];
+        return zone?.length
+          ? [{ id: region.uid, color: regionColor(region.uid), zones: [zone] }]
+          : [];
+      }),
+    [regions, spawnZone],
+  );
+
+  // A mission with no numbered site zone has no zone to draw: the site follows
+  // the flight's own starting zone instead, which is the trajectory page's
+  // subject, not this one's.
+  if (!Number.isInteger(spawnZone) || spawnZone < 0) return null;
+
+  if (status === "loading")
+    return (
+      <div className="world-map-status">
+        <Tr text="xpediaMapLoading" />
+      </div>
+    );
+  if (status === "missing" || !map) return <NoMap />;
+
+  if (regions.length === 0)
+    return (
+      <div className="world-map-status">
+        <Tr text="xpediaMissionZoneNoRegion" />
+      </div>
+    );
+
+  return (
+    <div className="world-map-block">
+      <div className="world-map-title">
+        <Tr text="xpediaMissionZoneMap" />
+      </div>
+      <MapPicture map={map} overlays={overlays} showCountries={state.showCountryLabels} />
+      <CountryLabelsToggle />
+      <p className="world-map-note">
+        <Tr text="xpediaMissionZoneMapNote" />
+      </p>
+      <div className="region-missions">
+        <div className="world-map-legend-title">
+          <Tr text="xpediaMissionZoneRegions" />
+        </div>
+        <ul>
+          {regions.map((region) => (
+            <li key={region.uid}>
+              <a href={pageFor(region.uid) ?? undefined}>{rul.tr(region.uid)}</a>
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   );
 }

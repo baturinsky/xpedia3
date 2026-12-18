@@ -188,6 +188,40 @@ function check(rul, label) {
     `${label}: an empty region reports no mission`,
   );
 
+  // `regionsForMission` is the same relation read from the other end, plus
+  // the route the script walk does not cover: a region's own `missionWeights`
+  // also offers the mission (`AlienStrategy` reads it the same way). Every
+  // mission of every region must be offered back by its own regions, and no
+  // region may be offered that neither route hosts it.
+  const expectedHosts = new Map();
+  const addHost = (mission, regionId) => {
+    const list = expectedHosts.get(mission) ?? new Set();
+    list.add(regionId);
+    expectedHosts.set(mission, list);
+  };
+  for (const [id, missions] of expected) for (const mission of missions) addHost(mission, id);
+  for (const region of Object.values(rul.regions ?? {}))
+    for (const mission of idsIn(region.missionWeights)) addHost(mission, region.uid);
+
+  let wrongHosts = 0;
+  for (const [mission, regions] of expectedHosts) {
+    const got = rul.regionsForMission(mission).map((region) => region.uid);
+    if (got.length !== regions.size || got.some((id) => !regions.has(id))) {
+      wrongHosts++;
+      if (wrongHosts <= 3)
+        ok(
+          false,
+          `${label}: ${mission} is hosted by ${got.join(",")}, the walk says ${[...regions].join(",")}`,
+        );
+    }
+  }
+  ok(
+    wrongHosts === 0,
+    `${label}: every regionsForMission agrees with the walk and the region tables`,
+  );
+  eq(rul.regionsForMission("STR_NOPE").length, 0, `${label}: an unknown mission has no regions`);
+  eq(rul.regionsForMission("").length, 0, `${label}: an empty mission id has no regions`);
+
   checkFlights(rul, label, expected);
 
   let solo = 0;

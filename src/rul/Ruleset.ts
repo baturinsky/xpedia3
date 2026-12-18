@@ -870,6 +870,31 @@ export default class Ruleset {
     return this._missionReach;
   }
 
+  /**
+   * The regions an alien mission can start in.
+   *
+   * This inverts `missionsIn`: the engine picks the region and the mission in
+   * the same two steps, so the missions one region can host and the regions
+   * one mission can appear in are the same relation read from either end. The
+   * region's own `missionWeights` are a second route the script walk does not
+   * cover: `AlienStrategy` also offers every mission the region names there,
+   * so a mission only its region's table names is hosted only there.
+   *
+   * A mission's site zone is an index into the region's `missionZones`, so
+   * this list is what the mission page draws its site-zone map against: the
+   * same number marks a different place in each region, and only the union
+   * over every region that can host the mission shows where the site can be.
+   */
+  regionsForMission(mission: string | Entry) {
+    const id = typeof mission === "string" ? mission : mission?.uid;
+    if (!id) return [];
+
+    const reach = this.missionReach();
+    return Object.values(this.regions ?? {})
+      .filter((region) => reach.get(region.uid)?.has(id) || regionMissionIds(region).has(id))
+      .sort((a, b) => a.uid.localeCompare(b.uid));
+  }
+
   /** Sprite from one of the obs tables (BIGOBS.PCK etc). Returns the asset path,
    * or the transparent placeholder when this ruleset has no such sprite.
    * The item fields name their table after the field itself (`floorSprite`,
@@ -2787,6 +2812,22 @@ export function regionNamesOf(weights: unknown) {
   for (const block of Array.isArray(weights) ? weights : Object.values(weights))
     if (block && typeof block === "object" && !Array.isArray(block))
       for (const id of Object.keys(block)) out.add(id);
+  return out;
+}
+
+/**
+ * The mission ids a region's own `missionWeights` names.
+ *
+ * A region's table is flat (`STR_ALIEN_RESEARCH: 14`), where `regionNamesOf`
+ * reads only the month-bucketed form, so the keys with a numeric weight are
+ * ids here, and a month-bucketed table falls through to `regionNamesOf`.
+ */
+function regionMissionIds(region: Region) {
+  const out = regionNamesOf(region.missionWeights);
+  const weights = region.missionWeights;
+  if (weights != null && typeof weights === "object" && !Array.isArray(weights))
+    for (const [id, weight] of Object.entries(weights))
+      if (typeof weight === "number" || typeof weight === "string") out.add(id);
   return out;
 }
 

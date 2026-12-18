@@ -342,9 +342,6 @@ function DeploymentDataView({
     <TipScopeProvider scope="deploymentData">
       {picker && (
         <fieldset className="deployment-race">
-          <legend>
-            <Tr text="xpediaDeploymentRace" />
-          </legend>
           {races.map((id) => (
             <label key={id} className="deployment-race-choice">
               <input

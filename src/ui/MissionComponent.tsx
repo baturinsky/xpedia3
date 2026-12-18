@@ -1,9 +1,9 @@
 import type { UfoTrajectory } from "../rul/Entry";
 import { rul } from "../rul/Ruleset";
-import { textureSpawns } from "./deploymentRank";
+import { siteDeploymentIds, textureSpawns } from "./deploymentRank";
 import MainTable, { type MainTableRenderer } from "./MainTable";
 import { parseRaceWeights, raceWeightPercent } from "./raceWeights";
-import { formatDelay, formatSeconds, waveDelay } from "./timing";
+import { formatDelay, formatSeconds, siteDuration, waveDelay } from "./timing";
 import { Percent, Tr, Val } from "./Val";
 
 /**
@@ -320,6 +320,16 @@ export default function MissionComponent({ entry }: { entry: AlienMission }) {
   // texture's roll — listed here with each one's share of that roll, rather
   // than left as a dangling wave id.
   const spawns = entry.uid != null ? textureSpawns(entry.uid, rul ?? {}) : [];
+  // How long the site survives is on the site's own deployment, so the row is
+  // read through the same route the engine picks the site (`siteDeploymentIds`):
+  // the printed stay is the one deployment's `duration`, or each one's when
+  // the globe-texture roll can build several.
+  const stays = (entry.uid != null ? siteDeploymentIds(entry.uid, rul ?? {}) : [])
+    .map((id) => ({
+      id,
+      delay: formatDelay(siteDuration(rul.alienDeployments?.[id]?.duration) ?? { min: 0, max: 0 }),
+    }))
+    .filter((stay): stay is { id: string; delay: string } => stay.delay != null);
 
   return (
     <MainTable
@@ -328,22 +338,44 @@ export default function MissionComponent({ entry }: { entry: AlienMission }) {
       sort={{ last: ["waves"] }}
       wide={["waves"]}
       before={
-        spawns.length > 0 ? (
-          <tr>
-            <td className="row-name">
-              <Tr text="xpediaPossibleSpawns" />
-            </td>
-            <td>
-              <ul className="data-nested">
-                {spawns.map((spawn) => (
-                  <li key={spawn.id}>
-                    <Val of={spawn.id} /> <Percent value={spawn.percent} />
-                  </li>
-                ))}
-              </ul>
-            </td>
-          </tr>
-        ) : undefined
+        <>
+          {stays.length > 0 && (
+            <tr>
+              <td className="row-name">
+                <Tr text="duration" />
+              </td>
+              <td>
+                {stays.length === 1 ? (
+                  <span className="mission-delay">{stays[0].delay}</span>
+                ) : (
+                  <ul className="data-nested">
+                    {stays.map((stay) => (
+                      <li key={stay.id}>
+                        <Val of={stay.id} /> <span className="mission-delay">{stay.delay}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </td>
+            </tr>
+          )}
+          {spawns.length > 0 && (
+            <tr>
+              <td className="row-name">
+                <Tr text="xpediaPossibleSpawns" />
+              </td>
+              <td>
+                <ul className="data-nested">
+                  {spawns.map((spawn) => (
+                    <li key={spawn.id}>
+                      <Val of={spawn.id} /> <Percent value={spawn.percent} />
+                    </li>
+                  ))}
+                </ul>
+              </td>
+            </tr>
+          )}
+        </>
       }
       special={{
         raceWeights: asRaceWeights,
@@ -389,10 +421,7 @@ export default function MissionComponent({ entry }: { entry: AlienMission }) {
                 <Val of="spawnZone" capital={true} />
               </td>
               <td>
-                <Val of={val} />
-                <div className="mission-note">
-                  <Tr text="xpediaSpawnZoneNote" />
-                </div>
+                <Val of={val} /> (<Tr text="xpediaSpawnZoneNote" />)
               </td>
             </tr>
           ),

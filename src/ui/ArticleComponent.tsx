@@ -52,6 +52,7 @@ import UnitComponent from "./UnitComponent";
 import { LandingPage, onLandingPage, packTitle, xpediaNamed } from "./ui";
 import { Tr, Val } from "./Val";
 import {
+  MissionZoneMapArticle,
   RegionMapArticle,
   RegionsMapArticle,
   TrajectoryMapArticle,
@@ -1465,6 +1466,14 @@ export function ArticleComponent() {
   const flightMap = trajectory ? (
     <TrajectoryMapArticle key={`${article.id}-map`} trajectory={trajectory} />
   ) : null;
+  // An alien mission's site zone, drawn across every region it can start in.
+  // Keyed by the mission collection, like the region and flight above, and
+  // only when the mission numbers a zone at all: without `spawnZone` there is
+  // nothing of this page's own to draw.
+  const mission = !table ? rul.alienMissions?.[article.id] : undefined;
+  const missionMap = mission ? (
+    <MissionZoneMapArticle key={`${article.id}-mission-map`} mission={mission} />
+  ) : null;
   // The Countries map sits beside the page. Gated on the id alone rather than
   // `article.section`, for the reason above, and left out when the pack has no
   // `globe:` node rather than reporting a missing feature.
@@ -1477,7 +1486,7 @@ export function ArticleComponent() {
 
   const topMap = !hasPanels ? regionMap : null;
   const sideMap = flightOnSide ? flightMap : countriesMap;
-  const laterMaps = [hasPanels ? regionMap : null, flightOnSide ? null : flightMap];
+  const laterMaps = [hasPanels ? regionMap : null, flightOnSide ? null : flightMap, missionMap];
 
   // A trajectory page puts the map on the side sooner than the Countries page:
   // its article column is a narrow flight table, so there is room beside it well

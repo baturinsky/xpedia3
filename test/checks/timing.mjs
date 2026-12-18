@@ -11,6 +11,7 @@ import {
   formatDelay,
   formatMinutes,
   formatSeconds,
+  siteDuration,
   waveDelay,
 } from "../.gen/timing.mjs";
 import { eq, report } from "../helpers/check.mjs";
@@ -69,5 +70,14 @@ eq(eventDelay(-1, 0), undefined, "a negative timer is not a duration");
 eq(eventDelay("soon", 0), undefined, "text is not a duration");
 eq(formatDelay(eventDelay(60, 43400)), "1 h–30 d", "the large range spells both units");
 eq(formatDelay(eventDelay(3200, 1200)), "2–3 d", "a range inside days shares the unit");
+
+// --- a mission site's stay: `alienDeployments` duration, in hours ------------
+eq(siteDuration([100, 200]), { min: 6000, max: 12000 }, "the Isolated Valley range, in minutes");
+eq(siteDuration(48), { min: 2880, max: 2880 }, "a fixed stay is both ends");
+eq(siteDuration(["6", "12"]), { min: 360, max: 720 }, "quoted numbers");
+eq(siteDuration(undefined), undefined, "a missing duration is not a duration");
+eq(siteDuration("long"), undefined, "text is not a duration");
+eq(siteDuration([-1, 10]), undefined, "a negative stay is not a duration");
+eq(formatDelay(siteDuration([100, 200])), "4–8 d", "a site's stay reads in days");
 
 report();

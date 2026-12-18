@@ -20,6 +20,7 @@ const {
   rankMembers,
   rankUnits,
   setChancesByLevel,
+  siteDeploymentIds,
   textureSpawns,
 } = await import("../.gen/deploymentrank.mjs");
 
@@ -904,5 +905,52 @@ eq(
   [],
   "a wave-named deployment links through its wave, not the texture",
 );
+
+// --- which site a mission builds, in engine order ----------------------------
+eq(
+  siteDeploymentIds("STR_LOC_COMMS_TOWER", waveNamedTables),
+  ["STR_LOC_COMMS_TOWER_COLD"],
+  "a wave-named deployment is the site",
+);
+eq(
+  siteDeploymentIds("STR_LOC_COMMS_TOWER", {
+    ...waveNamedTables,
+    alienDeployments: {
+      STR_LOC_COMMS_TOWER_COLD: { uid: "STR_LOC_COMMS_TOWER_COLD" },
+      STR_LOC_OTHER: { uid: "STR_LOC_OTHER" },
+    },
+    alienMissions: {
+      STR_LOC_COMMS_TOWER: {
+        objective: 3,
+        spawnZone: 0,
+        siteType: "STR_LOC_OTHER",
+        waves: [{ ufo: "STR_LOC_COMMS_TOWER_COLD", count: 1 }],
+      },
+    },
+  }),
+  ["STR_LOC_COMMS_TOWER_COLD"],
+  "the wave wins over siteType, as spawnMissionSite tries it first",
+);
+eq(
+  siteDeploymentIds("STR_LOC_COMMS_TOWER", {
+    ...textureTables,
+    alienMissions: {
+      STR_LOC_COMMS_TOWER: { objective: 3, spawnZone: 0, siteType: "STR_LOC_COMMS_TOWER_COLD" },
+    },
+    alienDeployments: { STR_LOC_COMMS_TOWER_COLD: { uid: "STR_LOC_COMMS_TOWER_COLD" } },
+  }),
+  ["STR_LOC_COMMS_TOWER_COLD"],
+  "siteType names the site when no wave does",
+);
+eq(
+  siteDeploymentIds("STR_LOC_COMMS_TOWER", {
+    ...textureTables,
+    alienDeployments: { STR_LOC_COMMS_TOWER_COLD: { uid: "STR_LOC_COMMS_TOWER_COLD" } },
+  }),
+  ["STR_LOC_COMMS_TOWER_COLD"],
+  "with neither wave nor siteType, the texture roll is the site",
+);
+eq(siteDeploymentIds("STR_NOPE", textureTables), [], "an unknown mission builds no site");
+eq(siteDeploymentIds("STR_WRONG_OBJECTIVE", textureTables), [], "a score mission builds no site");
 
 report();

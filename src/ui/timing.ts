@@ -98,3 +98,20 @@ export function formatDelay(delay: { min: number; max: number }): string | null 
   if (unitOf(lo) === unitOf(hi)) return `${lo.replace(/\s*\D+$/, "")}–${hi}`;
   return `${lo}–${hi}`;
 }
+
+/**
+ * How long a mission site stays on the globe, in minutes.
+ *
+ * The site's lifetime lives on the site's `alienDeployments` entry, not on
+ * the mission: `AlienDeployment::load` reads `duration: [min, max]` **hours**,
+ * and the engine rolls once at spawn into the site's countdown. A bare number
+ * is a fixed stay; a range is rolled between the two ends. Anything that is
+ * not a number pair is no duration at all — the site then stays until the
+ * engine's own rules take it down, and there is nothing to print.
+ */
+export function siteDuration(duration: unknown): { min: number; max: number } | undefined {
+  const hours = Array.isArray(duration) ? duration : [duration, duration];
+  const [min, max] = hours.map((value) => Number(value));
+  if (!Number.isFinite(min) || !Number.isFinite(max) || min < 0 || max < 0) return undefined;
+  return { min: Math.round(min * 60), max: Math.round(max * 60) };
+}

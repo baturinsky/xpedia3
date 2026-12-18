@@ -1486,14 +1486,20 @@ table.thin td {
 
 /** Main table */
 
+
 .main-table {
-  border: solid 1px var(--border);
   border-collapse: collapse;
   width: 100%;
   max-width: 90vw;
   break-inside: avoid-column;
+  margin: 0;
   margin-bottom: 3px;
 }
+
+.article-body > .main-table {
+  border: solid 1px var(--border);
+}
+
 
 /* The damage-types page's trinket tables sit side by side when there is room:
    one long by-type table and a shorter by-slot one. The wrap drops them back
